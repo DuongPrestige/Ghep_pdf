@@ -1,4 +1,4 @@
-<Window x:Class="PDFPageComposer.App.MainWindow"
+﻿<Window x:Class="PDFPageComposer.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:behaviors="clr-namespace:PDFPageComposer.App.Behaviors"
@@ -31,14 +31,129 @@
         <converters:BgraImageConverter x:Key="BgraImageConverter" />
         <converters:RenderedPageImageConverter x:Key="RenderedPageImageConverter" />
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
-        <Style x:Key="RowButton" TargetType="Button">
-            <Setter Property="Padding" Value="10,2" />
+        <!-- Rounded buttons for the whole window; colour variants below only change brushes. -->
+        <ControlTemplate x:Key="RoundedButtonTemplate" TargetType="ButtonBase">
+            <Grid x:Name="Root" SnapsToDevicePixels="True">
+                <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="6" />
+                <Border x:Name="Shade" Background="#0F172A" Opacity="0" CornerRadius="6" />
+                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  RecognizesAccessKey="True" />
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Shade" Property="Opacity" Value="0.07" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Shade" Property="Opacity" Value="0.15" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="#60A5FA" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Root" Property="Opacity" Value="0.45" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style x:Key="BaseButton" TargetType="ButtonBase">
+            <Setter Property="Template" Value="{StaticResource RoundedButtonTemplate}" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        </Style>
+        <Style TargetType="Button" BasedOn="{StaticResource BaseButton}" />
+        <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Padding" Value="10,3" />
             <Setter Property="Margin" Value="6,0,0,0" />
         </Style>
-        <Style x:Key="IconButton" TargetType="Button">
-            <Setter Property="Padding" Value="6,0" />
+        <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Padding" Value="6,1" />
             <Setter Property="Margin" Value="2,0" />
             <Setter Property="MinWidth" Value="28" />
+        </Style>
+
+        <!-- Command bar: one colour per group of commands. -->
+        <Style x:Key="ToolbarButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="MinHeight" Value="34" />
+        </Style>
+        <Style x:Key="SessionButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Background" Value="#EFF6FF" />
+            <Setter Property="BorderBrush" Value="#BFDBFE" />
+            <Setter Property="Foreground" Value="#1D4ED8" />
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="BorderBrush" Value="#1D4ED8" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="PreviewButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Background" Value="#ECFEFF" />
+            <Setter Property="BorderBrush" Value="#A5F3FC" />
+            <Setter Property="Foreground" Value="#0E7490" />
+        </Style>
+        <Style x:Key="ExportButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Background" Value="#059669" />
+            <Setter Property="BorderBrush" Value="#047857" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="ModeToggle" TargetType="ToggleButton" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Background" Value="#F5F3FF" />
+            <Setter Property="BorderBrush" Value="#DDD6FE" />
+            <Setter Property="Foreground" Value="#6D28D9" />
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="#7C3AED" />
+                    <Setter Property="BorderBrush" Value="#6D28D9" />
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TikTokButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Background" Value="#E11D48" />
+            <Setter Property="BorderBrush" Value="#BE123C" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="GroupCaption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="Margin" Value="2,0,0,4" />
+        </Style>
+        <Style x:Key="GroupDivider" TargetType="Border">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Background" Value="#E2E8F0" />
+            <Setter Property="Margin" Value="8,4,14,4" />
+        </Style>
+        <Style x:Key="PanelAccent" TargetType="Border">
+            <Setter Property="Width" Value="4" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="CountPill" TargetType="Border">
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="10,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <!-- Visible only in the normal (ghép lẻ) mode. -->
         <Style x:Key="SingleModeOnly" TargetType="FrameworkElement">
@@ -88,98 +203,139 @@
     </Window.Resources>
     <Grid PreviewMouseWheel="OnPreviewMouseWheel">
     <DockPanel Background="#F6F7F9">
-        <ToolBar DockPanel.Dock="Top"
-                 Padding="8,6"
-                 Background="#FFFFFF">
-            <Button Command="{Binding AddPdfCommand}"
-                    Content="Thêm PDF"
-                    Padding="12,6"
-                    Margin="0,0,8,0" />
-            <Button Content="Xóa file"
-                    Padding="12,6"
-                    Margin="0,0,8,0" />
-            <Separator />
-            <Button Command="{Binding NewProjectCommand}"
-                    Content="Phiên mới"
-                    ToolTip="Bắt đầu phiên trống; nếu phiên hiện tại chưa lưu sẽ hỏi lưu trước (Ctrl+N)"
-                    Padding="12,6"
-                    Margin="8,0,8,0" />
-            <Button Command="{Binding OpenProjectCommand}"
-                    Content="Mở phiên"
-                    ToolTip="Mở một phiên ghép đã lưu (Ctrl+O)"
-                    Padding="12,6"
-                    Margin="0,0,8,0" />
-            <Button Command="{Binding SaveProjectCommand}"
-                    Content="Lưu phiên"
-                    ToolTip="Lưu file nguồn, khay đầu ra và các cặp 2 mặt thành file .ppc để lần sau mở lại (Ctrl+S; Ctrl+Shift+S: lưu thành file khác)"
-                    Padding="12,6"
-                    Margin="0,0,8,0" />
-            <Separator />
-            <Button Content="Chọn tất cả"
-                    Padding="12,6"
-                    Margin="8,0"
-                    Command="{Binding SelectAllPagesCommand}" />
-            <Button Content="Bỏ chọn"
-                    Padding="12,6"
-                    Margin="0,0,8,0"
-                    Command="{Binding ClearAllSelectionCommand}" />
-            <StackPanel Margin="0,0,8,0"
-                        VerticalAlignment="Center">
-                <TextBlock Text="{Binding SelectedPageSummary}"
-                           FontSize="11"
-                           Foreground="#475569"
-                           HorizontalAlignment="Center"
-                           Margin="0,0,0,2" />
-                <Button Command="{Binding AddSelectionToOutputCommand}"
-                        Content="{Binding AddSelectionButtonText}"
-                        ToolTip="{Binding AddSelectionToolTip}"
-                        MinWidth="130"
-                        Padding="12,6" />
-            </StackPanel>
-            <ToggleButton IsChecked="{Binding IsDuplexMode}"
-                          Content="Ghép 2 mặt"
-                          ToolTip="Bật: mỗi đơn là một cặp mặt 1 + mặt 2, xuất 1 file: mặt 1 của mọi cặp rồi mặt 2 cùng thứ tự. Tắt: quay về ghép lẻ, khay cũ vẫn giữ nguyên."
-                          Padding="12,6"
-                          Margin="0,0,8,0" />
-            <Separator />
-            <TextBlock Text="Zoom"
-                       VerticalAlignment="Center"
-                       Margin="8,0,6,0" />
-            <Slider Value="{Binding ThumbnailZoom}"
-                    Minimum="0.6"
-                    Maximum="1.6"
-                    Width="120"
-                    VerticalAlignment="Center" />
-            <Separator />
-            <Button Command="{Binding UndoCommand}"
-                    Content="Hoàn tác"
-                    Padding="12,6"
-                    Margin="8,0" />
-            <Button Command="{Binding RedoCommand}"
-                    Content="Làm lại"
-                    Padding="12,6"
-                    Margin="0,0,8,0" />
-            <Button Command="{Binding PreviewOutputCommand}"
-                    Content="Xem trước đầu ra"
-                    Padding="14,6"
-                    Margin="0,0,8,0" />
-            <Button Command="{Binding ExportPdfCommand}"
-                    Content="{Binding ExportButtonText}"
-                    Padding="14,6"
-                    Margin="0,0,8,0" />
-            <Button Command="{Binding CheckForUpdateCommand}"
-                    Content="Check update"
-                    Padding="14,6"
-                    Margin="0,0,8,0" />
-            <Separator />
-            <Button Content="Đơn TikTok"
-                    Padding="14,6"
-                    Margin="8,0,0,0"
-                    Click="OnOpenTikTokOrdersClick" />
-        </ToolBar>
+        <!-- Command bar, grouped by task. -->
+        <Border DockPanel.Dock="Top"
+                Background="#FFFFFF"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,0,0,1"
+                Padding="16,8,16,10">
+            <DockPanel>
+                <!-- Right corner: update, TikTok orders, version. -->
+                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Bottom">
+                    <TextBlock Text="KHÁC" Style="{StaticResource GroupCaption}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource ToolbarButton}"
+                                Command="{Binding CheckForUpdateCommand}"
+                                Content="Check update"
+                                ToolTip="Tải và cài bản mới nếu có" />
+                        <Button Style="{StaticResource TikTokButton}"
+                                Content="Đơn TikTok"
+                                ToolTip="Mở cửa sổ quản lý đơn TikTok"
+                                Click="OnOpenTikTokOrdersClick" />
+                        <Border Margin="8,0,0,0"
+                                Padding="12,0"
+                                MinHeight="34"
+                                CornerRadius="17"
+                                Background="#EFF6FF"
+                                BorderBrush="#BFDBFE"
+                                BorderThickness="1"
+                                ToolTip="Phiên bản đang chạy">
+                            <TextBlock Text="{Binding AppVersionText}" Foreground="#1D4ED8" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            <WrapPanel>
+                <StackPanel>
+                    <TextBlock Text="TỆP PDF" Style="{StaticResource GroupCaption}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource ToolbarButton}"
+                                Command="{Binding AddPdfCommand}"
+                                Content="+ Thêm PDF"
+                                ToolTip="Thêm file PDF nguồn (hoặc kéo thả file vào cửa sổ)" />
+                    </StackPanel>
+                </StackPanel>
+                <Border Style="{StaticResource GroupDivider}" />
+                <StackPanel>
+                    <TextBlock Text="PHIÊN LÀM VIỆC" Style="{StaticResource GroupCaption}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource SessionButton}"
+                                Command="{Binding NewProjectCommand}"
+                                Content="Phiên mới"
+                                ToolTip="Bắt đầu phiên trống; nếu phiên hiện tại chưa lưu sẽ hỏi lưu trước (Ctrl+N)" />
+                        <Button Style="{StaticResource SessionButton}"
+                                Command="{Binding OpenProjectCommand}"
+                                Content="Mở phiên"
+                                ToolTip="Mở một phiên ghép đã lưu (Ctrl+O)" />
+                        <Button Style="{StaticResource SessionButton}"
+                                Command="{Binding SaveProjectCommand}"
+                                Content="Lưu phiên"
+                                ToolTip="Lưu file nguồn, khay đầu ra và các cặp 2 mặt thành file .ppc để lần sau mở lại (Ctrl+S; Ctrl+Shift+S: lưu thành file khác)" />
+                    </StackPanel>
+                </StackPanel>
+                <Border Style="{StaticResource GroupDivider}" />
+                <StackPanel>
+                    <TextBlock Style="{StaticResource GroupCaption}">
+                        <Run Text="CHỌN TRANG · " /><Run Text="{Binding SelectedPageSummary, Mode=OneWay}" Foreground="#2563EB" />
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource ToolbarButton}"
+                                Content="Chọn tất cả"
+                                Command="{Binding SelectAllPagesCommand}" />
+                        <Button Style="{StaticResource ToolbarButton}"
+                                Content="Bỏ chọn"
+                                Command="{Binding ClearAllSelectionCommand}" />
+                        <Button Style="{StaticResource PrimaryButton}"
+                                Command="{Binding AddSelectionToOutputCommand}"
+                                Content="{Binding AddSelectionButtonText}"
+                                ToolTip="{Binding AddSelectionToolTip}"
+                                MinWidth="150" />
+                    </StackPanel>
+                </StackPanel>
+                <Border Style="{StaticResource GroupDivider}" />
+                <StackPanel>
+                    <TextBlock Text="CHẾ ĐỘ" Style="{StaticResource GroupCaption}" />
+                    <ToggleButton Style="{StaticResource ModeToggle}"
+                                  IsChecked="{Binding IsDuplexMode}"
+                                  Content="Ghép 2 mặt"
+                                  ToolTip="Bật: mỗi đơn là một cặp mặt 1 + mặt 2, xuất 1 file: mặt 1 của mọi cặp rồi mặt 2 cùng thứ tự. Tắt: quay về ghép lẻ, khay cũ vẫn giữ nguyên." />
+                </StackPanel>
+                <Border Style="{StaticResource GroupDivider}" />
+                <StackPanel>
+                    <TextBlock Text="CỠ ẢNH" Style="{StaticResource GroupCaption}" />
+                    <Slider Value="{Binding ThumbnailZoom}"
+                            Minimum="0.6"
+                            Maximum="1.6"
+                            Width="120"
+                            Height="34"
+                            ToolTip="Phóng to / thu nhỏ thumbnail (Ctrl + con lăn)"
+                            VerticalContentAlignment="Center"
+                            Padding="0,8,0,0" />
+                </StackPanel>
+                <Border Style="{StaticResource GroupDivider}" />
+                <StackPanel>
+                    <TextBlock Text="CHỈNH SỬA" Style="{StaticResource GroupCaption}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource ToolbarButton}"
+                                Command="{Binding UndoCommand}"
+                                Content="↶ Hoàn tác" />
+                        <Button Style="{StaticResource ToolbarButton}"
+                                Command="{Binding RedoCommand}"
+                                Content="↷ Làm lại" />
+                    </StackPanel>
+                </StackPanel>
+                <Border Style="{StaticResource GroupDivider}" />
+                <StackPanel>
+                    <TextBlock Text="ĐẦU RA" Style="{StaticResource GroupCaption}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PreviewButton}"
+                                Command="{Binding PreviewOutputCommand}"
+                                Content="Xem trước đầu ra" />
+                        <Button Style="{StaticResource ExportButton}"
+                                Command="{Binding ExportPdfCommand}"
+                                Content="{Binding ExportButtonText}"
+                                MinWidth="110" />
+                    </StackPanel>
+                </StackPanel>
+            </WrapPanel>
+            </DockPanel>
+        </Border>
 
         <StatusBar DockPanel.Dock="Bottom"
-                   Background="#FFFFFF">
+                   Background="#FFFFFF"
+                   BorderBrush="#E2E8F0"
+                   BorderThickness="0,1,0,0"
+                   Foreground="#334155"
+                   Padding="6,2">
             <StatusBarItem>
                 <TextBlock>
                     <Run Text="File: " />
@@ -213,6 +369,7 @@
             </StatusBarItem>
             <Separator Visibility="{Binding HasRecoverySession, Converter={StaticResource BooleanToVisibilityConverter}}" />
             <StatusBarItem Visibility="{Binding HasRecoverySession, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border Background="#FEF3C7" BorderBrush="#FCD34D" BorderThickness="1" CornerRadius="6" Padding="8,2">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding RecoveryStatus}"
                                VerticalAlignment="Center"
@@ -225,14 +382,15 @@
                             Padding="8,2"
                             Command="{Binding DismissRecoveryCommand}" />
                 </StackPanel>
+                </Border>
             </StatusBarItem>
             <Separator />
             <StatusBarItem HorizontalAlignment="Right"
                            HorizontalContentAlignment="Right">
-                <TextBlock Text="{Binding AppVersionText}"
-                           Foreground="#64748B"
-                           FontWeight="SemiBold"
-                           Margin="12,0,8,0" />
+                <TextBlock Foreground="#64748B"
+                           Margin="12,0,8,0">
+                    <Run Text="PDF Page Composer " /><Run Text="{Binding AppVersionText, Mode=OneWay}" FontWeight="SemiBold" />
+                </TextBlock>
             </StatusBarItem>
         </StatusBar>
 
@@ -256,10 +414,19 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Tất cả file và trang"
-                                   FontSize="18"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Style="{StaticResource PanelAccent}" Background="#2563EB" />
+                            <TextBlock Text="Tất cả file và trang"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="#0F172A"
+                                       VerticalAlignment="Center" />
+                            <Border Style="{StaticResource CountPill}" Background="#DBEAFE" Margin="12,0,0,0">
+                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#1D4ED8">
+                                    <Run Text="{Binding SourceFileCount, Mode=OneWay}" /><Run Text=" file · " /><Run Text="{Binding SourcePageCount, Mode=OneWay}" /><Run Text=" trang" />
+                                </TextBlock>
+                            </Border>
+                        </StackPanel>
                         <StackPanel Grid.Column="1"
                                     Orientation="Horizontal"
                                     VerticalAlignment="Center">
@@ -494,17 +661,25 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <DockPanel Margin="0,0,0,12" Style="{StaticResource SingleModeOnly}">
-                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#475569">
-                            <Run Text="{Binding OutputPageCount, Mode=OneWay}" /><Run Text=" trang" />
-                        </TextBlock>
-                        <TextBlock Text="Khay đầu ra" FontSize="18" FontWeight="SemiBold" />
+                        <Border DockPanel.Dock="Right" Style="{StaticResource CountPill}" Background="#D1FAE5">
+                            <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#047857">
+                                <Run Text="{Binding OutputPageCount, Mode=OneWay}" /><Run Text=" trang" />
+                            </TextBlock>
+                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource PanelAccent}" Background="#059669" />
+                            <TextBlock Text="Khay đầu ra" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
+                        </StackPanel>
                     </DockPanel>
                     <StackPanel Margin="0,0,0,12"
                                 Visibility="{Binding IsDuplexMode, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#475569"
                                        Text="{Binding DuplexSummary}" />
-                            <TextBlock Text="Khay 2 mặt" FontSize="18" FontWeight="SemiBold" />
+                            <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource PanelAccent}" Background="#7C3AED" />
+                            <TextBlock Text="Khay 2 mặt" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" />
+                        </StackPanel>
                         </DockPanel>
                         <TextBlock Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
                                    Text="Chọn trang ảnh → Thêm mặt 1, chọn trang chữ ký → Thêm mặt 2 (1 trang tự lặp cho đủ). Xuất PDF ra 1 file: mặt 1 của mọi cặp, rồi mặt 2 cùng thứ tự." />

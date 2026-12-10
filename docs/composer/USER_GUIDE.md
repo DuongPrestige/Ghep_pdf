@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng — Ghép lẻ PDF
 
-Áp dụng cho phiên bản 1.5.0. Đây là màn hình chính khi mở ứng dụng (mở ở chế độ toàn màn hình).
+Áp dụng cho phiên bản 1.5.1. Đây là màn hình chính khi mở ứng dụng (mở ở chế độ toàn màn hình).
 
 ## Mở file PDF
 
@@ -76,6 +76,7 @@ Lưu ý:
 - Sau khi lưu lần đầu, Ctrl+S ghi đè vào cùng file; **Ctrl+Shift+S** lưu thành file khác. Tiêu đề cửa sổ hiện tên file, có dấu `*` khi còn thay đổi chưa lưu.
 - File `.ppc` chỉ ghi đường dẫn tới các PDF, không chứa nội dung PDF. Nếu chuyển sang máy hoặc thư mục khác, hãy để các PDF cùng thư mục với file `.ppc`: ứng dụng tự tìm lại. File nào vẫn thiếu thì bấm **Chọn lại** ở file đó.
 - Bấm **Phiên mới** (Ctrl+N) để bắt đầu lại từ đầu với phiên trống. Nếu phiên hiện tại còn thay đổi chưa lưu, ứng dụng hỏi: **Có** = lưu rồi tạo phiên mới, **Không** = bỏ thay đổi, **Hủy** = quay lại. **Mở phiên** khi còn thay đổi chưa lưu cũng hỏi như vậy.
+- Bấm nút **X** đóng ứng dụng thì luôn được hỏi lại. Còn thay đổi chưa lưu thì hỏi **Có** (lưu rồi đóng) / **Không** (đóng, không lưu) / **Hủy**; đã lưu hết thì chỉ hỏi có muốn đóng không.
 
 ## Tự lưu
 

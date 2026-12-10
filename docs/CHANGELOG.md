@@ -2,6 +2,13 @@
 
 Mỗi phiên bản là một GitHub Release `vX.Y.Z` có file `PDFPageComposer-vX.Y.Z.zip`. Máy người dùng nhận bản mới qua nút **Check update** (xem `docs/update/`).
 
+## 1.5.1 — 2026-12-10
+
+- Bấm **X** đóng ứng dụng thì được hỏi lại; còn thay đổi chưa lưu thì hỏi **Có** (lưu rồi đóng) / **Không** / **Hủy**.
+- Giao diện mới: thanh lệnh chia nhóm có màu riêng (Phiên làm việc xanh nhạt, **Thêm vào đầu ra** xanh đậm, **Ghép 2 mặt** tím, **Xuất PDF** xanh lá), nút bo góc; **Check update**, **Đơn TikTok** và số phiên bản ở góc phải.
+- Tiêu đề vùng **Tất cả file và trang** / **Khay đầu ra** có vạch màu và ô đếm số file, số trang; thông báo **Phục hồi** nổi bật hơn.
+- Bỏ nút **Xóa file** chung trên thanh công cụ (không có chức năng); xóa file bằng nút **Xóa** ở từng file.
+
 ## 1.5.0 — 2026-12-10
 
 - Ghép lẻ: khay đầu ra không còn giật khi có nhiều trang (chọn trang, thêm, xóa, di chuyển chỉ cập nhật đúng các thẻ thay đổi).

@@ -15,7 +15,7 @@ Tài liệu đi kèm `docs/composer/PRD.md` và `docs/composer/TECH_SPEC.md`. Ph
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Toolbar: Thêm PDF | Xóa | Chọn/Bỏ chọn | Zoom | Undo/Redo | Xuất PDF       │
+│ Thanh lệnh: TỆP PDF | PHIÊN | CHỌN TRANG | CHẾ ĐỘ | CỠ ẢNH | CHỈNH SỬA | ĐẦU RA ·· KHÁC: Check update | Đơn TikTok | v1.5.0 │
 ├──────────────────────────────────────────────────────┬───────────────────────┤
 │ SOURCE WORKSPACE (70–75%)                            │ OUTPUT TRAY (25–30%)  │
 │                                                      │                       │
@@ -33,13 +33,18 @@ Source Workspace và Output Tray nằm trong splitter. Output Tray có thể thu
 
 ## Toolbar
 
-Các thao tác MVP:
-
-- **Thêm PDF**, **Xóa file**, **Chọn tất cả**, **Bỏ chọn**.
-- Thu gọn/mở rộng section file.
-- Slider/preset zoom thumbnail.
-- **Undo**, **Redo**, **Xuất PDF**.
-- Nút **Thêm vào đầu ra** phải dễ nhận biết và chỉ bật khi có trang được chọn.
+Phần đầu cửa sổ chỉ có một **thanh lệnh** nền trắng (TASK-091; tên phiên và dấu `*` chưa lưu nằm ở tiêu đề cửa sổ Windows), chia nhóm có nhãn nhỏ, mỗi nhóm một màu:
+  - **TỆP PDF**: **+ Thêm PDF** (trắng).
+  - **PHIÊN LÀM VIỆC**: **Phiên mới**, **Mở phiên**, **Lưu phiên** (xanh nhạt).
+  - **CHỌN TRANG · Đang chọn N trang**: **Chọn tất cả**, **Bỏ chọn**, **Thêm vào đầu ra** (xanh đậm, nổi bật, chỉ bật khi có trang được chọn).
+  - **CHẾ ĐỘ**: **Ghép 2 mặt** (tím nhạt; bật thì nền tím).
+  - **CỠ ẢNH**: slider zoom thumbnail.
+  - **CHỈNH SỬA**: **Hoàn tác**, **Làm lại**.
+  - **ĐẦU RA**: **Xem trước đầu ra** (xanh ngọc nhạt), **Xuất PDF** (xanh lá đậm).
+  - **KHÁC** (sát góc phải): **Check update**, **Đơn TikTok** (đỏ hồng) và nhãn phiên bản `vX.Y.Z` (chữ xanh, nền xanh nhạt).
+- Mọi nút trong cửa sổ bo góc 6px, sáng/tối nhẹ khi rê chuột, mờ khi bị tắt.
+- Tiêu đề vùng **Tất cả file và trang** (vạch xanh, chip số file · số trang), **Khay đầu ra** (vạch xanh lá, chip số trang), **Khay 2 mặt** (vạch tím).
+- Nút **Xóa file** chung trên toolbar đã bỏ (chưa từng có chức năng); xóa file bằng nút **Xóa** ở từng file.
 
 ## Source Workspace
 
@@ -163,7 +168,7 @@ Người dùng:
 
 ## Status Bar
 
-Hiển thị tổng file, tổng trang nguồn, số trang đang chọn, tổng trang đầu ra, trạng thái render và trạng thái/progress export.
+Hiển thị tổng file, tổng trang nguồn, số trang đang chọn, tổng trang đầu ra, trạng thái render và trạng thái/progress export. Thông báo **Phục hồi / Bỏ qua** nằm trong khung vàng; góc phải ghi **PDF Page Composer vX.Y.Z**.
 
 ## Empty State và Error State
 
@@ -188,6 +193,7 @@ Hiển thị tổng file, tổng trang nguồn, số trang đang chọn, tổng 
 | Ctrl+D | Nhân bản item/group | Kế hoạch |
 | Delete | Xóa khỏi Output Tray | Kế hoạch |
 | Ctrl+Z / Ctrl+Y | Undo / Redo | Kế hoạch (đang dùng nút **Hoàn tác / Làm lại**) |
+| X / Alt+F4 | Đóng ứng dụng: luôn hỏi lại; còn thay đổi chưa lưu thì hỏi Lưu / Không lưu / Hủy | Đã có |
 | Ctrl+N | Phiên mới (hỏi Lưu / Không lưu / Hủy nếu phiên hiện tại chưa lưu) | Đã có (nút **Phiên mới**) |
 | Ctrl+S / Ctrl+Shift+S | Lưu phiên / Lưu phiên thành file khác | Đã có (nút **Lưu phiên**; tiêu đề cửa sổ hiện tên file, `*` khi có thay đổi chưa lưu) |
 | Ctrl+E | Xuất PDF | Kế hoạch |

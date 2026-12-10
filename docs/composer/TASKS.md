@@ -657,6 +657,28 @@ Completed: 2026-12-10
 Files changed: `ViewModels/MainViewModel.cs`, `ViewModels/MainViewModel.Duplex.cs` (sự kiện `PagesAppendedToOutput`), `MainWindow.xaml(.cs)` (`OutputTrayList.ScrollIntoView` trang cuối, `DuplexTrayScrollViewer.ScrollToEnd`); `tests/.../MainViewModelTests.cs`; `docs/composer/USER_GUIDE.md`.
 Verification: build 0 warning; 419/419 test passed (1 test mới: sự kiện chỉ phát khi thật sự thêm trang, cả chế độ 2 mặt).
 
+### - [x] TASK-090 — Hỏi lại khi đóng ứng dụng
+
+- **Mục tiêu:** Bấm **X** (hoặc Alt+F4) không đóng ngay mà hỏi lại người dùng.
+- **Dependency:** TASK-087.
+- **Acceptance criteria:** Không có thay đổi chưa lưu: hỏi Có / Không đóng; có thay đổi chưa lưu: hỏi Lưu / Không lưu / Hủy (Lưu xong mới đóng, hủy hộp lưu thì không đóng); đang xuất PDF thì câu hỏi báo việc xuất sẽ dừng; **Check update** vẫn tự thoát để cài bản mới; có test ViewModel.
+
+Completed: 2026-12-10
+Files changed: `ViewModels/MainViewModel.Project.cs` (`ConfirmCloseAsync`), `MainWindow.xaml.cs` (`OnClosing` hủy lần đóng đầu, hỏi, rồi đóng lại qua Dispatcher); `tests/.../MainViewModelProjectTests.cs`; `docs/composer/UI_SPEC.md`, `USER_GUIDE.md`.
+Verification: build 0 warning; 421/421 test passed (2 test mới: hỏi Có / Không khi không có thay đổi, hỏi Lưu / Không lưu / Hủy và lưu file khi có thay đổi).
+Notes: Chọn "Không lưu" vẫn giữ file tự lưu, nên lần mở sau còn nút **Phục hồi** để lấy lại nếu lỡ tay.
+
+### - [x] TASK-091 — Làm mới phần đầu cửa sổ, thêm màu phân biệt, hiện phiên bản
+
+- **Mục tiêu:** Giao diện chuyên nghiệp hơn: thanh lệnh chia nhóm có màu riêng, phiên bản ở góc phải, nút bo góc, tiêu đề vùng có màu nhận biết.
+- **Dependency:** TASK-090.
+- **Acceptance criteria:** Phiên bản hiện rõ ở góc trên phải; mọi lệnh cũ vẫn còn, cùng binding và phím tắt; nút tắt vẫn nhìn ra là tắt; mở cửa sổ thật không lỗi binding.
+
+Completed: 2026-12-10
+Files changed: `MainWindow.xaml` (style nút bo góc dùng chung, thanh lệnh theo nhóm, tiêu đề vùng, status bar); `docs/composer/UI_SPEC.md`.
+Verification: build 0 warning; 421/421 test passed (gồm smoke test mở cửa sổ thật); chụp màn hình cửa sổ kiểm tra bố cục ở 2560 px.
+Notes: Bản đầu có thêm thanh tiêu đề nền xanh đậm phía trên; theo phản hồi đã bỏ, chỉ giữ một thanh lệnh, **Check update / Đơn TikTok / phiên bản** chuyển sang góc phải thanh lệnh. Bỏ nút **Xóa file** trên toolbar vì không gắn lệnh nào (xóa file dùng nút **Xóa** ở từng file). Thanh lệnh dùng `WrapPanel` nên cửa sổ hẹp thì xuống dòng thay vì bị cắt.
+
 ## Phase 12 — Ghép 2 mặt
 
 ### - [x] TASK-083 — Chế độ Ghép 2 mặt

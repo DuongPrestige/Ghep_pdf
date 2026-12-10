@@ -244,6 +244,39 @@ public sealed partial class MainViewModelTests
         Assert.Single(viewModel.OutputGroups);
     }
 
+    [Fact]
+    public async Task ConfirmClose_without_unsaved_changes_asks_yes_no()
+    {
+        var dialog = new FakeFileDialogService([]) { ConfirmResult = false };
+        var viewModel = CreateViewModelWithServices(fileDialog: dialog);
+
+        Assert.False(await viewModel.ConfirmCloseAsync(CancellationToken.None));
+        dialog.ConfirmResult = true;
+        Assert.True(await viewModel.ConfirmCloseAsync(CancellationToken.None));
+
+        Assert.Equal(2, dialog.ConfirmCalls);
+        Assert.Equal(0, dialog.AskSaveChangesCalls);
+    }
+
+    [Fact]
+    public async Task ConfirmClose_with_unsaved_changes_offers_to_save()
+    {
+        using var folder = new TempFolder();
+        var projectPath = Path.Combine(folder.Path, "phien.ppc");
+        var sourceFile = CreateSourceFile(@"D:\Docs\a.pdf", 2);
+        var dialog = new FakeFileDialogService([]) { SaveChangesAnswer = SaveChangesChoice.Cancel, SaveProjectPath = projectPath };
+        var viewModel = CreateViewModelWithServices(fileDialog: dialog);
+        viewModel.SourceFiles.Add(sourceFile);
+        SelectPagesAndAddToOutput(viewModel, sourceFile, 1);
+
+        Assert.False(await viewModel.ConfirmCloseAsync(CancellationToken.None));
+
+        dialog.SaveChangesAnswer = SaveChangesChoice.Save;
+        Assert.True(await viewModel.ConfirmCloseAsync(CancellationToken.None));
+        Assert.True(File.Exists(projectPath));
+        Assert.Equal(0, dialog.ConfirmCalls);
+    }
+
     private sealed class TempFolder : IDisposable
     {
         public TempFolder()

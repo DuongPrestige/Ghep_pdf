@@ -45,6 +45,43 @@ public partial class MainWindow : Window
         });
     }
 
+    private bool closeConfirmed;
+    private bool closeQuestionOpen;
+
+    /// <summary>
+    /// The X button (or Alt+F4): asks first; with unsaved changes the question offers to save the session.
+    /// The close is cancelled while the question is open and repeated once the user agreed.
+    /// </summary>
+    protected override async void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (closeConfirmed)
+        {
+            base.OnClosing(e);
+            return;
+        }
+
+        e.Cancel = true;
+        if (closeQuestionOpen)
+        {
+            return;
+        }
+
+        closeQuestionOpen = true;
+        try
+        {
+            if (await viewModel.ConfirmCloseAsync(CancellationToken.None))
+            {
+                closeConfirmed = true;
+                // Close again outside this Closing event; WPF refuses Close() while the window is closing.
+                _ = Dispatcher.BeginInvoke(Close);
+            }
+        }
+        finally
+        {
+            closeQuestionOpen = false;
+        }
+    }
+
     private void OnOpenTikTokOrdersClick(object sender, RoutedEventArgs e)
     {
         tikTokWindowService.ShowOrdersWindow();

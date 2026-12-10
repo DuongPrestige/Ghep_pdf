@@ -126,10 +126,25 @@ public partial class MainViewModel
     }
 
     /// <summary>
+    /// The window's close button: with unsaved changes asks Lưu / Không lưu / Hủy, otherwise asks whether to close.
+    /// Returns true when the application may close.
+    /// </summary>
+    public async Task<bool> ConfirmCloseAsync(CancellationToken cancellationToken)
+    {
+        var exportWarning = IsExporting ? "\nĐang xuất PDF, đóng bây giờ sẽ dừng việc xuất." : string.Empty;
+        if (HasUnsavedChanges && HasSessionContent)
+        {
+            return await ConfirmLeaveSessionAsync("đóng ứng dụng", cancellationToken, exportWarning);
+        }
+
+        return fileDialogService.Confirm($"Bạn có muốn đóng PDF Page Composer không?{exportWarning}", "Đóng ứng dụng");
+    }
+
+    /// <summary>
     /// Before the session is replaced: with unsaved changes, asks Lưu / Không lưu / Hủy. Returns true when the
     /// session may be replaced (saved, or the user chose to drop the changes).
     /// </summary>
-    private async Task<bool> ConfirmLeaveSessionAsync(string action, CancellationToken cancellationToken)
+    private async Task<bool> ConfirmLeaveSessionAsync(string action, CancellationToken cancellationToken, string extraWarning = "")
     {
         if (!HasUnsavedChanges || !HasSessionContent)
         {
@@ -138,7 +153,7 @@ public partial class MainViewModel
 
         var name = ProjectFileName is null ? "Phiên hiện tại" : $"Phiên \"{ProjectFileName}\"";
         var choice = fileDialogService.AskSaveChanges(
-            $"{name} có thay đổi chưa lưu.\nBạn có muốn lưu trước khi {action}?\n\n" +
+            $"{name} có thay đổi chưa lưu.\nBạn có muốn lưu trước khi {action}?{extraWarning}\n\n" +
             "Yes (Có): lưu phiên rồi tiếp tục\nNo (Không): bỏ các thay đổi chưa lưu\nCancel (Hủy): quay lại phiên hiện tại",
             "Lưu phiên hiện tại?");
         return choice switch
