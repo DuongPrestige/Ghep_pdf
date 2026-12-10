@@ -212,6 +212,7 @@ public partial class MainViewModel
         }
 
         FinishAddingSelection();
+        PagesAppendedToOutput?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>

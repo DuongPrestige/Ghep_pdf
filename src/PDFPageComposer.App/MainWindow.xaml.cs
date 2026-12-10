@@ -23,6 +23,26 @@ public partial class MainWindow : Window
         this.viewModel = viewModel;
         this.tikTokWindowService = tikTokWindowService;
         DataContext = viewModel;
+        viewModel.PagesAppendedToOutput += OnPagesAppendedToOutput;
+    }
+
+    /// <summary>After "Thêm vào đầu ra": scroll the tray down so the pages just added are in sight.</summary>
+    private void OnPagesAppendedToOutput(object? sender, EventArgs e)
+    {
+        // The new cards are created during the next layout pass; scroll once they exist.
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () =>
+        {
+            if (viewModel.IsDuplexMode)
+            {
+                DuplexTrayScrollViewer.ScrollToEnd();
+                return;
+            }
+
+            if (viewModel.OutputTrayItems.Count > 0)
+            {
+                OutputTrayList.ScrollIntoView(viewModel.OutputTrayItems[^1]);
+            }
+        });
     }
 
     private void OnOpenTikTokOrdersClick(object sender, RoutedEventArgs e)
@@ -32,7 +52,7 @@ public partial class MainWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = HasPdfFiles(e)
+        e.Effects = HasPdfFiles(e) || HasProjectFile(e)
             ? DragDropEffects.Copy
             : DragDropEffects.None;
         e.Handled = true;
@@ -40,6 +60,14 @@ public partial class MainWindow : Window
 
     private async void OnDrop(object sender, DragEventArgs e)
     {
+        if (e.Data.GetDataPresent(DataFormats.FileDrop) &&
+            ((string[])e.Data.GetData(DataFormats.FileDrop)).FirstOrDefault(IsProjectFile) is { } projectPath)
+        {
+            await viewModel.OpenProjectAsync(projectPath, CancellationToken.None);
+            e.Handled = true;
+            return;
+        }
+
         if (!HasPdfFiles(e))
         {
             e.Handled = true;
@@ -61,6 +89,13 @@ public partial class MainWindow : Window
         var files = (string[])e.Data.GetData(DataFormats.FileDrop);
         return files.Any(file => string.Equals(Path.GetExtension(file), ".pdf", StringComparison.OrdinalIgnoreCase));
     }
+
+    private static bool HasProjectFile(DragEventArgs e) =>
+        e.Data.GetDataPresent(DataFormats.FileDrop) &&
+        ((string[])e.Data.GetData(DataFormats.FileDrop)).Any(IsProjectFile);
+
+    private static bool IsProjectFile(string path) =>
+        string.Equals(Path.GetExtension(path), MainViewModel.ProjectFileExtension, StringComparison.OrdinalIgnoreCase);
 
     private void OnThumbnailClick(object sender, MouseButtonEventArgs e)
     {

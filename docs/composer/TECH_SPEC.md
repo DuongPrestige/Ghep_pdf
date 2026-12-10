@@ -73,6 +73,7 @@ ViewModels/MainViewModel.Duplex.cs    partial: IsDuplexMode, DuplexPairs, Duplex
 ## Persistence
 
 - `AutoSaveService` ghi `recovery.ppc.json` khi phiên thay đổi; lúc khởi động `MainViewModel.CheckRecoveryOnStartupAsync` đề nghị **Phục hồi / Bỏ qua**.
+- **Lưu phiên / Mở phiên** (`MainViewModel.Project.cs`): người dùng lưu phiên thành file `.ppc` (cùng JSON `ProjectState` với file phục hồi, ghi qua `ProjectPersistenceService`) và mở lại bằng nút, Ctrl+O, kéo thả file `.ppc` vào cửa sổ hoặc mở app với đường dẫn `.ppc` làm tham số. Ctrl+S ghi đè file đang mở, lần đầu hỏi nơi lưu; Ctrl+Shift+S luôn hỏi. **Phiên mới** (Ctrl+N) và **Mở phiên** khi đang có thay đổi chưa lưu hỏi Có / Không / Hủy (`IFileDialogService.AskSaveChanges`, `ConfirmLeaveSessionAsync`): Có = lưu (hủy hộp lưu thì không đổi phiên), Không = bỏ thay đổi, Hủy = giữ nguyên. Phiên mới còn xóa file phục hồi để phiên cũ không hiện lại ở **Phục hồi**. Mở / tạo phiên xong xóa lịch sử hoàn tác. File PDF nguồn không còn ở đường dẫn cũ được tìm lại cùng tên cạnh file `.ppc` (chỉ nhận khi khớp số trang và fingerprint); còn thiếu thì báo ở status bar để **Chọn lại**.
 - Project lưu đường dẫn, fingerprint, group (kèm màu), thứ tự đầu ra và UI state; không nhúng nội dung PDF, không lưu mật khẩu.
 - File nguồn thiếu được đánh dấu; **Chọn lại** (relink) chỉ nhận file khớp số trang và fingerprint.
 

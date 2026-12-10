@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.Win32;
 using PDFPageComposer.App.Interfaces;
+using PDFPageComposer.App.Models;
 
 namespace PDFPageComposer.App.Services;
 
@@ -115,6 +116,59 @@ public sealed class FileDialogService : IFileDialogService
             ? dialog.FileName
             : null;
     }
+
+    private const string ProjectFilter = "Phiên ghép PDF (*.ppc)|*.ppc";
+
+    public string? PickOpenProjectFile()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = ProjectFilter,
+            Multiselect = false,
+            Title = "Mở phiên ghép đã lưu"
+        };
+
+        return dialog.ShowDialog() == true
+            ? dialog.FileName
+            : null;
+    }
+
+    public string? PickSaveProjectFile(string suggestedFileName, string? initialFolder)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(suggestedFileName);
+
+        var dialog = new SaveFileDialog
+        {
+            Filter = ProjectFilter,
+            Title = "Lưu phiên ghép",
+            DefaultExt = ".ppc",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = suggestedFileName
+        };
+
+        if (!string.IsNullOrWhiteSpace(initialFolder) && Directory.Exists(initialFolder))
+        {
+            dialog.InitialDirectory = initialFolder;
+        }
+
+        return dialog.ShowDialog() == true
+            ? dialog.FileName
+            : null;
+    }
+
+    public SaveChangesChoice AskSaveChanges(string message, string title) =>
+        System.Windows.MessageBox.Show(
+            message,
+            title,
+            System.Windows.MessageBoxButton.YesNoCancel,
+            System.Windows.MessageBoxImage.Warning,
+            System.Windows.MessageBoxResult.Cancel) switch
+        {
+            System.Windows.MessageBoxResult.Yes => SaveChangesChoice.Save,
+            System.Windows.MessageBoxResult.No => SaveChangesChoice.Discard,
+            _ => SaveChangesChoice.Cancel
+        };
 
     public bool Confirm(string message, string title) =>
         System.Windows.MessageBox.Show(

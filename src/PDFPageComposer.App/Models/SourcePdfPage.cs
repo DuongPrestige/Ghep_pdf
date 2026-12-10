@@ -28,6 +28,20 @@ public sealed partial class SourcePdfPage : ObservableObject
     [ObservableProperty]
     private bool isSelected;
 
+    /// <summary>Order in which the page was selected (1 = first); 0 when not selected. Set by the view model.</summary>
+    [ObservableProperty]
+    private int selectionOrder;
+
+    private static long lastSelectionStamp;
+
+    /// <summary>Increases each time a page becomes selected, so selected pages can be sorted in click order.</summary>
+    public long SelectionStamp { get; private set; }
+
+    partial void OnIsSelectedChanged(bool value)
+    {
+        SelectionStamp = value ? Interlocked.Increment(ref lastSelectionStamp) : 0;
+    }
+
     [ObservableProperty]
     private ThumbnailState thumbnailState = ThumbnailState.NotRequested;
 

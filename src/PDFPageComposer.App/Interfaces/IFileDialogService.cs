@@ -1,3 +1,5 @@
+using PDFPageComposer.App.Models;
+
 namespace PDFPageComposer.App.Interfaces;
 
 public interface IFileDialogService
@@ -17,6 +19,15 @@ public interface IFileDialogService
 
     /// <summary>Save dialog for a CSV file with a suggested file name. Returns null when cancelled.</summary>
     string? PickSaveCsvFile(string suggestedFileName, string? initialFolder);
+
+    /// <summary>Open dialog for a saved session (project) file. Returns null when cancelled.</summary>
+    string? PickOpenProjectFile();
+
+    /// <summary>Save dialog for a session (project) file with a suggested file name. Returns null when cancelled.</summary>
+    string? PickSaveProjectFile(string suggestedFileName, string? initialFolder);
+
+    /// <summary>Yes / No / Cancel box asking whether to save the current session before it is replaced.</summary>
+    SaveChangesChoice AskSaveChanges(string message, string title);
 
     /// <summary>Yes/No warning box for a destructive action. Returns true when the user chose Yes.</summary>
     bool Confirm(string message, string title);

@@ -284,6 +284,12 @@ internal sealed class TikTokUiHarness : IDisposable
             return SaveCsv;
         }
 
+        public string? PickOpenProjectFile() => null;
+
+        public string? PickSaveProjectFile(string suggestedFileName, string? initialFolder) => null;
+
+        public SaveChangesChoice AskSaveChanges(string message, string title) => SaveChangesChoice.Cancel;
+
         public bool ConfirmResult { get; set; } = true;
 
         public string? LastConfirmMessage { get; private set; }

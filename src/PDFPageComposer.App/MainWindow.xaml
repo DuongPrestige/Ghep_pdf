@@ -7,7 +7,7 @@
         xmlns:models="clr-namespace:PDFPageComposer.App.Models"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="PDF Page Composer"
+        Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/PDFPageComposer.App;component/Assets/app.ico"
         MinWidth="1024"
         MinHeight="640"
@@ -20,6 +20,12 @@
         Drop="OnDrop"
         PreviewKeyDown="OnWindowPreviewKeyDown"
         KeyDown="OnWindowKeyDown">
+    <Window.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveProjectCommand}" />
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveProjectAsCommand}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenProjectCommand}" />
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NewProjectCommand}" />
+    </Window.InputBindings>
     <Window.Resources>
         <converters:ThumbnailImageConverter x:Key="ThumbnailImageConverter" />
         <converters:BgraImageConverter x:Key="BgraImageConverter" />
@@ -90,6 +96,22 @@
                     Padding="12,6"
                     Margin="0,0,8,0" />
             <Button Content="Xóa file"
+                    Padding="12,6"
+                    Margin="0,0,8,0" />
+            <Separator />
+            <Button Command="{Binding NewProjectCommand}"
+                    Content="Phiên mới"
+                    ToolTip="Bắt đầu phiên trống; nếu phiên hiện tại chưa lưu sẽ hỏi lưu trước (Ctrl+N)"
+                    Padding="12,6"
+                    Margin="8,0,8,0" />
+            <Button Command="{Binding OpenProjectCommand}"
+                    Content="Mở phiên"
+                    ToolTip="Mở một phiên ghép đã lưu (Ctrl+O)"
+                    Padding="12,6"
+                    Margin="0,0,8,0" />
+            <Button Command="{Binding SaveProjectCommand}"
+                    Content="Lưu phiên"
+                    ToolTip="Lưu file nguồn, khay đầu ra và các cặp 2 mặt thành file .ppc để lần sau mở lại (Ctrl+S; Ctrl+Shift+S: lưu thành file khác)"
                     Padding="12,6"
                     Margin="0,0,8,0" />
             <Separator />
@@ -419,15 +441,18 @@
                                                                             <Run Text="x" /><Run Text="{Binding OutputOccurrenceCount, Mode=OneWay}" />
                                                                         </TextBlock>
                                                                     </Border>
+                                                                    <!-- Selection order: pages go into the output in this order. -->
                                                                     <Border HorizontalAlignment="Left"
                                                                             VerticalAlignment="Top"
                                                                             Margin="4"
-                                                                            Width="22"
+                                                                            MinWidth="22"
                                                                             Height="22"
+                                                                            Padding="5,0"
                                                                             Background="#2563EB"
                                                                             CornerRadius="11"
+                                                                            ToolTip="Thứ tự chọn: trang được thêm vào đầu ra theo thứ tự này"
                                                                             Visibility="{Binding IsSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                                        <TextBlock Text="✓" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                                        <TextBlock Text="{Binding SelectionOrder}" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                                     </Border>
                                                                 </Grid>
                                                                 <DockPanel Margin="6,0,4,4">
@@ -587,7 +612,8 @@
                             Background="#E2E8F0"
                             BorderBrush="#CBD5E1"
                             BorderThickness="1">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                        <ScrollViewer x:Name="DuplexTrayScrollViewer"
+                                      VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled"
                                       Padding="4">
                             <ItemsControl ItemsSource="{Binding DuplexRows}">
@@ -905,8 +931,9 @@
                                                     </Image.Source>
                                                 </Image>
                                                 <Border Style="{StaticResource NumberBadge}"
+                                                        ToolTip="Thứ tự chọn: trang được thêm vào đầu ra theo thứ tự này"
                                                         Visibility="{Binding IsSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                    <TextBlock Text="✓" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding SelectionOrder}" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                             </Grid>
                                             <DockPanel Margin="8,0,6,6">

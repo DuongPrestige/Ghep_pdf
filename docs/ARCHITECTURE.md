@@ -86,7 +86,7 @@ Mọi service đăng ký singleton. Cửa sổ và ViewModel TikTok là transien
 |---|---|---|
 | Cài đặt (Foxit, cache, link update, cài đặt TikTok) | `%LOCALAPPDATA%\PDFPageComposer\settings.json` | JSON có `Version` |
 | Dữ liệu đơn TikTok | `%LOCALAPPDATA%\PDFPageComposer\tiktok.db` | SQLite, migration có version (v6) |
-| Project / phục hồi Ghép lẻ | tự lưu phục hồi ở `%LOCALAPPDATA%\PDFPageComposer\recovery.ppc.json` | JSON có `Version` |
+| Project / phục hồi Ghép lẻ | file `.ppc` người dùng lưu (**Lưu phiên**); tự lưu phục hồi ở `%LOCALAPPDATA%\PDFPageComposer\recovery.ppc.json` | JSON có `Version` |
 | Log | `logs/pdf-page-composer-YYYYMMDD.log` trong thư mục làm việc | text |
 
 Cập nhật phần mềm chỉ thay file trong thư mục cài đặt, không đụng tới dữ liệu ở `%LOCALAPPDATA%`.

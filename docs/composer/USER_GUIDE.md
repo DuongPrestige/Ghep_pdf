@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng — Ghép lẻ PDF
 
-Áp dụng cho phiên bản 1.4.0. Đây là màn hình chính khi mở ứng dụng (mở ở chế độ toàn màn hình).
+Áp dụng cho phiên bản 1.5.0. Đây là màn hình chính khi mở ứng dụng (mở ở chế độ toàn màn hình).
 
 ## Mở file PDF
 
@@ -24,9 +24,9 @@
 
 ## Thêm trang vào đầu ra
 
-1. Chọn các trang cần ghép.
+1. Chọn các trang cần ghép. Mỗi trang đang chọn hiện số 1, 2, 3… theo thứ tự bấm chọn; trang được thêm vào đầu ra đúng theo thứ tự số này. Bỏ chọn một trang thì các số sau tự dồn lên.
 2. Bấm **Thêm vào đầu ra** hoặc nhấn phím **Enter**.
-3. Mỗi lần thêm tạo một nhóm mới (có màu riêng) ở cuối **Khay đầu ra**. Một trang nguồn có thể xuất hiện nhiều lần.
+3. Mỗi lần thêm tạo một nhóm mới (có màu riêng) ở cuối **Khay đầu ra**; khay tự cuộn xuống để thấy các trang vừa thêm. Một trang nguồn có thể xuất hiện nhiều lần.
 
 ## Sắp xếp đầu ra
 
@@ -69,6 +69,13 @@ Lưu ý:
 1. Kiểm tra lại thứ tự trang.
 2. Bấm **Xuất PDF**. Ứng dụng không ghi đè PDF nguồn và không rasterize trang.
 3. Sau khi xuất, file được mở bằng Foxit PDF Reader nếu có, hoặc bằng trình xem mặc định của Windows.
+
+## Lưu phiên và mở lại
+
+- Bấm **Lưu phiên** (Ctrl+S) để lưu danh sách file PDF, khay đầu ra và các cặp 2 mặt thành file `.ppc`. Lần sau bấm **Mở phiên** (Ctrl+O) hoặc kéo file `.ppc` vào cửa sổ để làm tiếp.
+- Sau khi lưu lần đầu, Ctrl+S ghi đè vào cùng file; **Ctrl+Shift+S** lưu thành file khác. Tiêu đề cửa sổ hiện tên file, có dấu `*` khi còn thay đổi chưa lưu.
+- File `.ppc` chỉ ghi đường dẫn tới các PDF, không chứa nội dung PDF. Nếu chuyển sang máy hoặc thư mục khác, hãy để các PDF cùng thư mục với file `.ppc`: ứng dụng tự tìm lại. File nào vẫn thiếu thì bấm **Chọn lại** ở file đó.
+- Bấm **Phiên mới** (Ctrl+N) để bắt đầu lại từ đầu với phiên trống. Nếu phiên hiện tại còn thay đổi chưa lưu, ứng dụng hỏi: **Có** = lưu rồi tạo phiên mới, **Không** = bỏ thay đổi, **Hủy** = quay lại. **Mở phiên** khi còn thay đổi chưa lưu cũng hỏi như vậy.
 
 ## Tự lưu
 

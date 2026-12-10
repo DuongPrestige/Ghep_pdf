@@ -35,6 +35,7 @@ public partial class MainViewModel : ObservableObject
     private readonly IThumbnailCacheService thumbnailCacheService;
     private readonly IAutoSaveService autoSaveService;
     private readonly IUpdateService updateService;
+    private readonly IProjectPersistenceService projectPersistenceService;
     private readonly List<AppHistorySnapshot> undoHistory = [];
     private readonly List<AppHistorySnapshot> redoHistory = [];
     private CancellationTokenSource? previewRenderCancellation;
@@ -49,7 +50,8 @@ public partial class MainViewModel : ObservableObject
         IThumbnailRenderQueue thumbnailRenderQueue,
         IThumbnailCacheService thumbnailCacheService,
         IAutoSaveService autoSaveService,
-        IUpdateService updateService)
+        IUpdateService updateService,
+        IProjectPersistenceService projectPersistenceService)
     {
         this.fileDialogService = fileDialogService;
         this.pdfMetadataService = pdfMetadataService;
@@ -60,6 +62,7 @@ public partial class MainViewModel : ObservableObject
         this.thumbnailCacheService = thumbnailCacheService;
         this.autoSaveService = autoSaveService;
         this.updateService = updateService;
+        this.projectPersistenceService = projectPersistenceService;
     }
 
     [ObservableProperty]
@@ -154,24 +157,28 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<OutputGroup> OutputGroups { get; } = [];
 
+    /// <summary>
+    /// Raised after "Thêm vào đầu ra" put new pages at the end of the tray (or of the duplex pairs), so the view can
+    /// scroll them into sight.
+    /// </summary>
+    public event EventHandler? PagesAppendedToOutput;
+
     public ObservableCollection<string> ImportErrors { get; } = [];
 
-    public IEnumerable<OutputTrayItemView> OutputTrayItems => OutputGroups
-        .Where(group => !group.IsCollapsed)
-        .SelectMany(group => group.Items.Select(item => new { Group = group, Item = item }))
-        .Select((entry, index) =>
+    private readonly ObservableCollection<OutputTrayItemView> outputTrayItems = [];
+
+    /// <summary>
+    /// Cards of the output tray in export order. The collection and its cards are kept and updated in place
+    /// (see <see cref="SyncOutputTrayItems"/>), so a change only touches the cards that changed.
+    /// </summary>
+    public ObservableCollection<OutputTrayItemView> OutputTrayItems
+    {
+        get
         {
-            var sourceFile = SourceFiles.FirstOrDefault(file => file.Id == entry.Item.SourceFileId);
-            return new OutputTrayItemView(
-                index + 1,
-                entry.Group.Name,
-                entry.Group.ColorHex,
-                sourceFile?.DisplayName ?? "Thiếu file nguồn",
-                entry.Item.SourcePageNumber,
-                sourceFile?.Pages.FirstOrDefault(page => page.PageNumber == entry.Item.SourcePageNumber),
-                entry.Group,
-                entry.Item);
-        });
+            SyncOutputTrayItems();
+            return outputTrayItems;
+        }
+    }
 
     public int SourceFileCount => SourceFiles.Count;
 
@@ -253,14 +260,12 @@ public partial class MainViewModel : ObservableObject
         : [];
 
     public IReadOnlyList<OutputTrayItemView> CurrentOutputPreviewGridItems => OutputPreviewGridPages
-        .ElementAtOrDefault(OutputPreviewGridPageIndex)?
-        .Select(MarkCurrentOutputPreviewItem)
-        .ToList()
+        .ElementAtOrDefault(OutputPreviewGridPageIndex)
         ?? [];
 
-    /// <summary>Every output page for the scrolling "Xem tất cả" grid, the current one marked.</summary>
+    /// <summary>Every output page for the scrolling "Xem tất cả" grid; the current one has IsPreviewSelected.</summary>
     public IReadOnlyList<OutputTrayItemView> AllOutputPreviewGridItems => IsPreviewGridOpen && IsOutputPreviewMode
-        ? outputPreviewItems.Select(MarkCurrentOutputPreviewItem).ToList()
+        ? outputPreviewItems
         : [];
 
     public OutputTrayItemView? CurrentOutputPreviewItem => IsOutputPreviewMode
@@ -528,19 +533,35 @@ public partial class MainViewModel : ObservableObject
         selectionAnchor = null;
         NotifyStatisticsChanged();
         RenderStatus = $"Đã thêm {selectedPages.Count} trang vào đầu ra";
+        PagesAppendedToOutput?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>Selected pages in workspace file order, then page number.</summary>
+    /// <summary>Selected pages in the order they were selected (the numbers shown on the thumbnails).</summary>
     private List<SourcePdfPage> GetSelectedPagesInOrder()
     {
         return SourceFiles
-            .SelectMany((file, fileIndex) => file.Pages
-                .Where(page => page.IsSelected)
-                .Select(page => new { FileIndex = fileIndex, Page = page }))
-            .OrderBy(selection => selection.FileIndex)
-            .ThenBy(selection => selection.Page.PageNumber)
-            .Select(selection => selection.Page)
+            .SelectMany(file => file.Pages)
+            .Where(page => page.IsSelected)
+            .OrderBy(page => page.SelectionStamp)
             .ToList();
+    }
+
+    /// <summary>Shows 1, 2, 3… on the selected thumbnails in selection order; only changed numbers notify.</summary>
+    private void RenumberSelection()
+    {
+        var order = 0;
+        foreach (var page in GetSelectedPagesInOrder())
+        {
+            page.SelectionOrder = ++order;
+        }
+
+        foreach (var page in SourceFiles.SelectMany(file => file.Pages))
+        {
+            if (!page.IsSelected)
+            {
+                page.SelectionOrder = 0;
+            }
+        }
     }
 
     /// <summary>After pages were put in the output: clear the selection and refresh counts.</summary>
@@ -580,7 +601,7 @@ public partial class MainViewModel : ObservableObject
                 break;
         }
 
-        NotifyStatisticsChanged();
+        NotifySelectionChanged();
     }
 
     [RelayCommand]
@@ -618,7 +639,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         selectionAnchor = sourceFile.Pages.LastOrDefault();
-        NotifyStatisticsChanged();
+        NotifySelectionChanged();
     }
 
     [RelayCommand]
@@ -640,7 +661,7 @@ public partial class MainViewModel : ObservableObject
             selectionAnchor = null;
         }
 
-        NotifyStatisticsChanged();
+        NotifySelectionChanged();
     }
 
     [RelayCommand]
@@ -658,7 +679,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         selectionAnchor = SourceFiles.LastOrDefault()?.Pages.LastOrDefault();
-        NotifyStatisticsChanged();
+        NotifySelectionChanged();
     }
 
     [RelayCommand]
@@ -676,7 +697,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         selectionAnchor = null;
-        NotifyStatisticsChanged();
+        NotifySelectionChanged();
     }
 
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -747,7 +768,7 @@ public partial class MainViewModel : ObservableObject
         PreviewSourceFile = SourceFiles.FirstOrDefault(file => file.Id == page.SourceFileId);
         IsPreviewGridOpen = false;
         IsOutputPreviewMode = false;
-        outputPreviewItems = [];
+        ClearOutputPreviewItems();
         OutputPreviewIndex = 0;
         PreviewFitMode = PreviewFitMode.FitPage;
         PreviewZoom = 1.0;
@@ -769,7 +790,7 @@ public partial class MainViewModel : ObservableObject
         PreviewSourceFile = null;
         IsPreviewGridOpen = false;
         IsOutputPreviewMode = false;
-        outputPreviewItems = [];
+        ClearOutputPreviewItems();
         OutputPreviewIndex = 0;
         IsPreviewOpen = false;
         NotifyPreviewNavigationChanged();
@@ -1048,7 +1069,7 @@ public partial class MainViewModel : ObservableObject
         CaptureUndoSnapshot();
         PreviewPage.IsSelected = !PreviewPage.IsSelected;
         selectionAnchor = PreviewPage;
-        NotifyStatisticsChanged();
+        NotifySelectionChanged();
     }
 
     [RelayCommand]
@@ -1541,24 +1562,150 @@ public partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(SourceFileCount));
         OnPropertyChanged(nameof(SourcePageCount));
-        OnPropertyChanged(nameof(SelectedPageCount));
-        OnPropertyChanged(nameof(SelectedPageSummary));
         OnPropertyChanged(nameof(OutputPageCount));
         if (!IsDuplexMode)
         {
-            // The normal tray is hidden in "Ghép 2 mặt" mode; it is rebuilt when the mode is switched back.
-            OnPropertyChanged(nameof(OutputTrayItems));
+            // The normal tray is hidden in "Ghép 2 mặt" mode; it is brought up to date when the mode is switched back.
+            SyncOutputTrayItems();
         }
 
-        OnPropertyChanged(nameof(HasSelectedPages));
         OnPropertyChanged(nameof(HasOutputPages));
         OnPropertyChanged(nameof(HasSourceFiles));
-        OnPropertyChanged(nameof(FilteredSourceFiles));
-        AddSelectionToOutputCommand.NotifyCanExecuteChanged();
+        if (HasSourceSearch)
+        {
+            // Without a search the list is SourceFiles itself, which notifies its own changes.
+            OnPropertyChanged(nameof(FilteredSourceFiles));
+        }
+
+        NotifySelectionCountsChanged();
         NotifyDuplexChanged();
         PreviewOutputCommand.NotifyCanExecuteChanged();
         NotifyHistoryChanged();
         ScheduleAutoSave();
+    }
+
+    /// <summary>After a change of the selection only: the output tray and the duplex pairs are left alone.</summary>
+    private void NotifySelectionChanged()
+    {
+        NotifySelectionCountsChanged();
+        NotifyHistoryChanged();
+    }
+
+    private void NotifySelectionCountsChanged()
+    {
+        RenumberSelection();
+        OnPropertyChanged(nameof(SelectedPageCount));
+        OnPropertyChanged(nameof(SelectedPageSummary));
+        OnPropertyChanged(nameof(HasSelectedPages));
+        AddSelectionToOutputCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>
+    /// Brings <see cref="OutputTrayItems"/> in line with the output groups. Cards are matched by output item id and
+    /// reused; only cards that were added, removed or moved change the collection, so the tray does not rebuild.
+    /// </summary>
+    private void SyncOutputTrayItems()
+    {
+        var filesById = SourceFiles.ToDictionary(file => file.Id);
+        var existing = new Dictionary<Guid, OutputTrayItemView>(outputTrayItems.Count);
+        foreach (var view in outputTrayItems)
+        {
+            existing.TryAdd(view.ItemId, view);
+        }
+
+        var desired = new List<OutputTrayItemView>(outputTrayItems.Count);
+        var index = 0;
+        foreach (var group in OutputGroups)
+        {
+            if (group.IsCollapsed)
+            {
+                continue;
+            }
+
+            foreach (var item in group.Items)
+            {
+                index++;
+                filesById.TryGetValue(item.SourceFileId, out var sourceFile);
+                var displayName = sourceFile?.DisplayName ?? "Thiếu file nguồn";
+                var sourcePage = FindPage(sourceFile, item.SourcePageNumber);
+                if (existing.Remove(item.Id, out var view) && view.SourcePageNumber == item.SourcePageNumber)
+                {
+                    view.Update(index, group, item, displayName, sourcePage);
+                }
+                else
+                {
+                    view = new OutputTrayItemView(index, group.Name, group.ColorHex, displayName, item.SourcePageNumber, sourcePage, group, item);
+                }
+
+                desired.Add(view);
+            }
+        }
+
+        // Cards left in "existing" are no longer in the output.
+        if (existing.Count > 0)
+        {
+            var removed = existing.Values.ToHashSet();
+            for (var position = outputTrayItems.Count - 1; position >= 0; position--)
+            {
+                if (removed.Contains(outputTrayItems[position]))
+                {
+                    outputTrayItems.RemoveAt(position);
+                }
+            }
+        }
+
+        for (var position = 0; position < desired.Count; position++)
+        {
+            var view = desired[position];
+            if (position < outputTrayItems.Count && ReferenceEquals(outputTrayItems[position], view))
+            {
+                continue;
+            }
+
+            var current = IndexOfView(view, position + 1);
+            if (current >= 0)
+            {
+                outputTrayItems.Move(current, position);
+            }
+            else
+            {
+                outputTrayItems.Insert(position, view);
+            }
+        }
+
+        while (outputTrayItems.Count > desired.Count)
+        {
+            outputTrayItems.RemoveAt(outputTrayItems.Count - 1);
+        }
+    }
+
+    private int IndexOfView(OutputTrayItemView view, int start)
+    {
+        for (var position = start; position < outputTrayItems.Count; position++)
+        {
+            if (ReferenceEquals(outputTrayItems[position], view))
+            {
+                return position;
+            }
+        }
+
+        return -1;
+    }
+
+    private static SourcePdfPage? FindPage(SourcePdfFile? sourceFile, int pageNumber)
+    {
+        if (sourceFile is null || pageNumber < 1)
+        {
+            return null;
+        }
+
+        // Pages are stored in page order, so the page number is normally its index.
+        if (pageNumber <= sourceFile.Pages.Count && sourceFile.Pages[pageNumber - 1].PageNumber == pageNumber)
+        {
+            return sourceFile.Pages[pageNumber - 1];
+        }
+
+        return sourceFile.Pages.FirstOrDefault(page => page.PageNumber == pageNumber);
     }
 
     partial void OnSourceSearchTextChanged(string value)
@@ -1686,6 +1833,7 @@ public partial class MainViewModel : ObservableObject
 
     private void NotifyPreviewNavigationChanged()
     {
+        MarkCurrentOutputPreviewItem();
         OnPropertyChanged(nameof(PreviewTitle));
         OnPropertyChanged(nameof(PreviewSourcePages));
         OnPropertyChanged(nameof(PreviewGridPages));
@@ -1700,12 +1848,14 @@ public partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(CanNavigatePreviewNext));
     }
 
-    private OutputTrayItemView MarkCurrentOutputPreviewItem(OutputTrayItemView item)
+    /// <summary>Marks the current output preview page in the preview grids.</summary>
+    private void MarkCurrentOutputPreviewItem()
     {
-        return item with
+        var currentId = CurrentOutputPreviewItem?.ItemId;
+        foreach (var item in outputPreviewItems)
         {
-            IsPreviewSelected = CurrentOutputPreviewItem?.Item.Id == item.Item.Id
-        };
+            item.IsPreviewSelected = currentId is not null && item.ItemId == currentId;
+        }
     }
 
     private string GetNextOutputGroupColor()
@@ -1715,6 +1865,16 @@ public partial class MainViewModel : ObservableObject
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         return OutputGroupColors.FirstOrDefault(color => !usedColors.Contains(color))
             ?? OutputGroupColors[OutputGroups.Count % OutputGroupColors.Length];
+    }
+
+    private void ClearOutputPreviewItems()
+    {
+        foreach (var item in outputPreviewItems)
+        {
+            item.IsPreviewSelected = false;
+        }
+
+        outputPreviewItems = [];
     }
 
     private void RefreshOutputPreviewItems(int preferredIndex)
@@ -1821,17 +1981,14 @@ public partial class MainViewModel : ObservableObject
 
     private void ScheduleAutoSave()
     {
-        if (SourceFiles.Count == 0 && OutputGroups.Count == 0 && DuplexPairs.Count == 0)
+        HasUnsavedChanges = true;
+        OnPropertyChanged(nameof(WindowTitle));
+        if (!HasSessionContent)
         {
             return;
         }
 
-        autoSaveService.Schedule(ProjectStateMapper.FromSession(
-            SourceFiles,
-            OutputGroups,
-            ThumbnailZoom,
-            duplexPairs: DuplexPairs,
-            isDuplexMode: IsDuplexMode));
+        autoSaveService.Schedule(CreateProjectState());
     }
 
     private void SelectRange(SourcePdfPage page)
@@ -1870,11 +2027,11 @@ public partial class MainViewModel : ObservableObject
         var items = IsDuplexMode
             ? DuplexPairs.SelectMany(pair => pair.AllItems)
             : OutputGroups.SelectMany(group => group.Items);
+        var filesById = SourceFiles.ToDictionary(file => file.Id);
         foreach (var item in items)
         {
-            var page = SourceFiles
-                .FirstOrDefault(file => file.Id == item.SourceFileId)?
-                .Pages.FirstOrDefault(page => page.PageNumber == item.SourcePageNumber);
+            filesById.TryGetValue(item.SourceFileId, out var sourceFile);
+            var page = FindPage(sourceFile, item.SourcePageNumber);
             if (page is not null)
             {
                 page.OutputOccurrenceCount++;
@@ -1983,11 +2140,9 @@ public partial class MainViewModel : ObservableObject
                 pair.ColorHex,
                 pair.FrontItems.ToList(),
                 pair.BackItems.ToList())).ToList(),
-            SourceFiles
-                .SelectMany(file => file.Pages)
-                .Where(page => page.IsSelected)
+            GetSelectedPagesInOrder()
                 .Select(page => page.Id)
-                .ToHashSet());
+                .ToList());
     }
 
     private void RestoreSnapshot(AppHistorySnapshot snapshot)
@@ -2017,14 +2172,22 @@ public partial class MainViewModel : ObservableObject
             DuplexPairs.Add(new DuplexPair(pairSnapshot.Id, pairSnapshot.ColorHex, pairSnapshot.FrontItems, pairSnapshot.BackItems));
         }
 
-        foreach (var page in SourceFiles.SelectMany(file => file.Pages))
+        // Selected again in the saved order, so the selection numbers come back the same.
+        var pagesById = SourceFiles.SelectMany(file => file.Pages).ToDictionary(page => page.Id);
+        foreach (var page in pagesById.Values)
         {
-            page.IsSelected = snapshot.SelectedPageIds.Contains(page.Id);
+            page.IsSelected = false;
         }
 
-        selectionAnchor = SourceFiles
-            .SelectMany(file => file.Pages)
-            .LastOrDefault(page => page.IsSelected);
+        selectionAnchor = null;
+        foreach (var pageId in snapshot.SelectedPageIds)
+        {
+            if (pagesById.TryGetValue(pageId, out var page))
+            {
+                page.IsSelected = true;
+                selectionAnchor = page;
+            }
+        }
         RecalculateOutputOccurrences();
         NotifyStatisticsChanged();
     }
@@ -2040,7 +2203,7 @@ public partial class MainViewModel : ObservableObject
     private sealed record AppHistorySnapshot(
         IReadOnlyList<OutputGroupSnapshot> OutputGroups,
         IReadOnlyList<DuplexPairSnapshot> DuplexPairs,
-        IReadOnlySet<Guid> SelectedPageIds);
+        IReadOnlyList<Guid> SelectedPageIds);
 
     private sealed record OutputGroupSnapshot(
         Guid Id,

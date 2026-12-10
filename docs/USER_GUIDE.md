@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng PDF Page Composer
 
-Áp dụng cho phiên bản 1.4.0.
+Áp dụng cho phiên bản 1.5.0.
 
 Ứng dụng có hai phần:
 

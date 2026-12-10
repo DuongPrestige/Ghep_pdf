@@ -70,7 +70,7 @@ Mỗi card gồm preview, số trang, dấu tick, badge số lần đã có tron
 - Ctrl+Click: thêm/bớt trang rời rạc khỏi selection.
 - Shift+Click: chọn dải từ anchor gần nhất trong cùng file.
 - Chọn tất cả/bỏ chọn toàn bộ trong một file; toolbar áp dụng theo phạm vi hiện tại.
-- Thứ tự thêm mặc định: thứ tự file trong workspace, sau đó số trang tăng dần.
+- Trang đang chọn hiện số thứ tự chọn (1, 2, 3…) ở góc trên trái thumbnail (và ở lưới xem trước file); **Thêm vào đầu ra** thêm theo đúng thứ tự số này. Bỏ chọn một trang thì các số sau dồn lên.
 - Selection không tự động thêm hoặc xóa item trong Output Tray.
 
 ## Zoom thumbnail
@@ -183,10 +183,11 @@ Hiển thị tổng file, tổng trang nguồn, số trang đang chọn, tổng 
 | Esc | Đóng preview | Đã có |
 | Ctrl+con lăn | Zoom thumbnail | Đã có |
 | Nháy đúp thumbnail | Xem lớn | Đã có |
-| Ctrl+O | Thêm PDF | Kế hoạch |
+| Ctrl+O | Mở phiên đã lưu (`.ppc`) | Đã có (nút **Mở phiên**; thêm PDF dùng nút **Thêm PDF**) |
 | Ctrl+A / Ctrl+Shift+A | Chọn / bỏ chọn tất cả trong phạm vi | Kế hoạch |
 | Ctrl+D | Nhân bản item/group | Kế hoạch |
 | Delete | Xóa khỏi Output Tray | Kế hoạch |
 | Ctrl+Z / Ctrl+Y | Undo / Redo | Kế hoạch (đang dùng nút **Hoàn tác / Làm lại**) |
-| Ctrl+S | Lưu project | Kế hoạch (hiện chỉ có tự lưu phục hồi) |
+| Ctrl+N | Phiên mới (hỏi Lưu / Không lưu / Hủy nếu phiên hiện tại chưa lưu) | Đã có (nút **Phiên mới**) |
+| Ctrl+S / Ctrl+Shift+S | Lưu phiên / Lưu phiên thành file khác | Đã có (nút **Lưu phiên**; tiêu đề cửa sổ hiện tên file, `*` khi có thay đổi chưa lưu) |
 | Ctrl+E | Xuất PDF | Kế hoạch |

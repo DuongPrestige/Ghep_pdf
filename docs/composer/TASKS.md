@@ -612,6 +612,51 @@ Completed: 2026-10-17
 Files changed: `MainWindow.xaml(.cs)`, `ViewModels/MainViewModel.cs`, `Models/OutputItemMoveRequest.cs` (`PlaceAfter`), `Converters/NonZeroToVisibilityConverter.cs` (mới), `Behaviors/RenderWhenVisibleBehavior.cs`, `TikTok/TextNormalizer.cs` (`MatchesSearch`); `tests/PDFPageComposer.Tests/ViewModels/MainViewModelTests.cs`, `Behaviors/RenderWhenVisibleBehaviorTests.cs`.
 Verification: 378/378 test passed; đo với 115 trang trong khay chỉ render 33 trang đang hiển thị.
 
+## Phase 13 — Hiệu năng và thứ tự chọn
+
+### - [x] TASK-085 — Khay đầu ra không lag khi nhiều trang; đánh số thứ tự chọn
+
+- **Mục tiêu:** Ghép lẻ với nhiều trang trong khay không còn giật khi chọn trang, thêm, xóa, di chuyển; trang đang chọn hiện số thứ tự chọn và được thêm vào đầu ra theo thứ tự đó (BR-05 mới).
+- **Dependency:** TASK-074.
+- **Acceptance criteria:** Chọn/bỏ chọn trang không đụng tới khay đầu ra; thêm/xóa/di chuyển chỉ thêm, bớt hoặc dời đúng các thẻ thay đổi, thẻ cũ được giữ nguyên; số thứ tự chọn dồn lên khi bỏ chọn và được hoàn tác đúng; có test ViewModel.
+
+Completed: 2026-12-10
+Files changed: `Models/OutputTrayItemView.cs` (record → `ObservableObject` cập nhật tại chỗ), `Models/SourcePdfPage.cs` (`SelectionOrder`, `SelectionStamp`), `ViewModels/MainViewModel.cs` (`OutputTrayItems` là collection giữ nguyên, `SyncOutputTrayItems` so khớp theo id; `NotifySelectionChanged` cho thao tác chỉ đổi chọn; `RenumberSelection`; đếm `×N` dùng dictionary; undo lưu thứ tự chọn), `Converters/BgraImageConverter.cs` (cache bitmap theo mảng pixel), `MainWindow.xaml` (số thứ tự chọn thay dấu ✓); `tests/.../MainViewModelTests.cs`; `docs/composer/PRD.md` (BR-05), `UI_SPEC.md`, `USER_GUIDE.md`.
+Verification: build 0 warning; 407/407 test passed (3 test mới: đánh số và dồn số, hoàn tác giữ thứ tự chọn, khay giữ thẻ cũ khi chọn/thêm/di chuyển; sửa test thứ tự thêm theo BR-05 mới).
+Notes: Nguyên nhân lag: mỗi lần bấm chọn 1 trang, `OutputTrayItems` tạo danh sách mới nên WPF dựng lại toàn bộ thẻ khay (mỗi thẻ tạo lại bitmap), kèm tra cứu trang O(số item × số trang). Khay vẫn dùng `WrapPanel` không ảo hóa; thẻ chỉ được tạo một lần.
+
+### - [x] TASK-086 — Lưu phiên thành file và mở lại
+
+- **Mục tiêu:** FR-12 / mục 15.7 của PRD: người dùng lưu phiên hiện tại (file nguồn, khay đầu ra, cặp 2 mặt, zoom, chế độ) thành file và lần sau mở lại làm tiếp.
+- **Dependency:** TASK-083.
+- **Acceptance criteria:** Lưu rồi mở lại giữ đúng file nguồn, nhóm, thứ tự đầu ra, cặp 2 mặt và chế độ; Ctrl+S lần sau không hỏi lại; mở phiên khi có thay đổi chưa lưu phải hỏi; PDF đã chuyển cạnh file phiên được tìm lại; file phiên hỏng báo lỗi, không làm mất phiên đang mở; có test ViewModel.
+
+Completed: 2026-12-10
+Files changed: `ViewModels/MainViewModel.Project.cs` (mới), `ViewModels/MainViewModel.cs` (nhận `IProjectPersistenceService`, đánh dấu thay đổi chưa lưu), `Interfaces/IFileDialogService.cs`, `Services/FileDialogService.cs` (`PickOpenProjectFile`, `PickSaveProjectFile`), `MainWindow.xaml(.cs)` (nút **Mở phiên / Lưu phiên**, Ctrl+O / Ctrl+S / Ctrl+Shift+S, tiêu đề cửa sổ, kéo thả `.ppc`), `App.xaml.cs` (mở `.ppc` truyền qua tham số); `tests/.../MainViewModelProjectTests.cs` (mới), `MainViewModelTests.cs`, `TikTok/TikTokUiHarness.cs`; `docs/composer/UI_SPEC.md`, `TECH_SPEC.md`, `USER_GUIDE.md`, `docs/ARCHITECTURE.md`.
+Verification: build 0 warning; 413/413 test passed (6 test mới: lưu → mở lại khôi phục khay + cặp 2 mặt, Ctrl+S không hỏi lại, phiên trống không lưu, hỏi trước khi thay phiên chưa lưu, tìm lại PDF cạnh file phiên, báo thiếu PDF và file phiên hỏng).
+Notes: Định dạng file giữ `Version = 1` như file phục hồi. Chưa đăng ký liên kết `.ppc` với Windows (nháy đúp file cần chọn "Open with" ứng dụng); chưa hỏi lưu khi đóng cửa sổ (tự lưu phục hồi vẫn chạy).
+
+### - [x] TASK-087 — Phiên mới, hỏi lưu phiên hiện tại
+
+- **Mục tiêu:** Nút **Phiên mới** (Ctrl+N) bắt đầu phiên trống; khi phiên hiện tại còn thay đổi chưa lưu thì cảnh báo và cho chọn lưu trước.
+- **Dependency:** TASK-086.
+- **Acceptance criteria:** Phiên đã lưu thì tạo mới không hỏi; chưa lưu thì hỏi Có / Không / Hủy; Có lưu xong mới tạo mới, hủy hộp lưu thì giữ phiên; Hủy giữ nguyên phiên; **Mở phiên** dùng cùng hộp hỏi; có test ViewModel.
+
+Completed: 2026-12-10
+Files changed: `Models/SaveChangesChoice.cs` (mới), `Interfaces/IFileDialogService.cs`, `Services/FileDialogService.cs` (`AskSaveChanges`), `ViewModels/MainViewModel.Project.cs` (`NewProjectCommand`, `ConfirmLeaveSessionAsync`, `SaveProjectCoreAsync` trả về đã lưu hay chưa), `MainWindow.xaml` (nút **Phiên mới**, Ctrl+N); `tests/.../MainViewModelProjectTests.cs`, `MainViewModelTests.cs`, `TikTok/TikTokUiHarness.cs`; `docs/composer/UI_SPEC.md`, `TECH_SPEC.md`, `USER_GUIDE.md`.
+Verification: build 0 warning; 418/418 test passed (5 test mới: phiên đã lưu không hỏi, Hủy giữ phiên, Không lưu xóa phiên, Có lưu file rồi tạo mới, hủy hộp lưu giữ phiên; test mở phiên đổi sang hộp Có / Không / Hủy).
+Notes: Chưa hỏi lưu khi đóng cửa sổ.
+
+### - [x] TASK-088 — Khay đầu ra tự cuộn xuống khi thêm trang
+
+- **Mục tiêu:** Sau **Thêm vào đầu ra** (Enter), khay đầu ra tự cuộn tới các trang vừa thêm ở cuối khay; ở chế độ 2 mặt khay 2 mặt cuộn xuống cuối.
+- **Dependency:** TASK-085.
+- **Acceptance criteria:** Thêm trang thì khay cuộn tới trang cuối; thay / thêm vào một mặt của cặp ở giữa không cuộn; không thêm được trang thì không cuộn.
+
+Completed: 2026-12-10
+Files changed: `ViewModels/MainViewModel.cs`, `ViewModels/MainViewModel.Duplex.cs` (sự kiện `PagesAppendedToOutput`), `MainWindow.xaml(.cs)` (`OutputTrayList.ScrollIntoView` trang cuối, `DuplexTrayScrollViewer.ScrollToEnd`); `tests/.../MainViewModelTests.cs`; `docs/composer/USER_GUIDE.md`.
+Verification: build 0 warning; 419/419 test passed (1 test mới: sự kiện chỉ phát khi thật sự thêm trang, cả chế độ 2 mặt).
+
 ## Phase 12 — Ghép 2 mặt
 
 ### - [x] TASK-083 — Chế độ Ghép 2 mặt

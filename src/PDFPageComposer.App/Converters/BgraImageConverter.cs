@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -7,6 +8,12 @@ namespace PDFPageComposer.App.Converters;
 
 public sealed class BgraImageConverter : IMultiValueConverter
 {
+    /// <summary>
+    /// One frozen bitmap per pixel buffer: a page shown in many cards (source list, output tray, preview grid, the
+    /// same page added many times) is decoded once. Entries go away with their pixel buffer.
+    /// </summary>
+    private static readonly ConditionalWeakTable<byte[], BitmapSource> Cache = new();
+
     public object? Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         if (values.Length < 4 ||
@@ -16,9 +23,17 @@ public sealed class BgraImageConverter : IMultiValueConverter
             values[3] is not int stride ||
             pixelWidth <= 0 ||
             pixelHeight <= 0 ||
-            stride <= 0)
+            stride <= 0 ||
+            (long)stride * pixelHeight > pixels.Length)
         {
             return null;
+        }
+
+        if (Cache.TryGetValue(pixels, out var cached) &&
+            cached.PixelWidth == pixelWidth &&
+            cached.PixelHeight == pixelHeight)
+        {
+            return cached;
         }
 
         var bitmap = BitmapSource.Create(
@@ -31,6 +46,7 @@ public sealed class BgraImageConverter : IMultiValueConverter
             pixels,
             stride);
         bitmap.Freeze();
+        Cache.AddOrUpdate(pixels, bitmap);
         return bitmap;
     }
 

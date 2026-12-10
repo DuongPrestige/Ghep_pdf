@@ -2,6 +2,14 @@
 
 Mỗi phiên bản là một GitHub Release `vX.Y.Z` có file `PDFPageComposer-vX.Y.Z.zip`. Máy người dùng nhận bản mới qua nút **Check update** (xem `docs/update/`).
 
+## 1.5.0 — 2026-12-10
+
+- Ghép lẻ: khay đầu ra không còn giật khi có nhiều trang (chọn trang, thêm, xóa, di chuyển chỉ cập nhật đúng các thẻ thay đổi).
+- Trang đang chọn hiện số **1, 2, 3…** theo thứ tự bấm chọn (thay dấu ✓); **Thêm vào đầu ra** thêm đúng theo thứ tự đó, kể cả khi chọn từ nhiều file.
+- **Lưu phiên** (Ctrl+S) lưu file nguồn, khay đầu ra và các cặp 2 mặt thành file `.ppc`; **Mở phiên** (Ctrl+O) hoặc kéo file `.ppc` vào cửa sổ để làm tiếp. PDF chuyển cùng thư mục với file `.ppc` được tự tìm lại.
+- **Phiên mới** (Ctrl+N) bắt đầu phiên trống; phiên hiện tại chưa lưu thì hỏi Có / Không / Hủy. Tiêu đề cửa sổ hiện tên phiên và dấu `*` khi còn thay đổi chưa lưu.
+- Khay đầu ra tự cuộn xuống tới các trang vừa thêm.
+
 ## 1.4.0 — 2026-11-12
 
 - Ghép lẻ: chế độ mới **Ghép 2 mặt** cho card 2 mặt. Mỗi đơn là một cặp: chọn trang ảnh → **Thêm mặt 1**, chọn trang chữ ký → **Thêm mặt 2** (chọn 1 trang chữ ký thì tự lặp cho đủ số trang mặt 1).

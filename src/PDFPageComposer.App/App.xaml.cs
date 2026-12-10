@@ -41,6 +41,14 @@ public partial class App : Application
                 mainWindow.Show();
                 mainWindow.Activate();
                 Log.Information("MainWindow show called");
+
+                // Opened with a saved session (double-click / "Open with" a .ppc file).
+                var projectPath = e.Args.FirstOrDefault(arg =>
+                    string.Equals(System.IO.Path.GetExtension(arg), MainViewModel.ProjectFileExtension, StringComparison.OrdinalIgnoreCase));
+                if (projectPath is not null)
+                {
+                    Dispatcher.BeginInvoke(async () => await viewModel.OpenProjectAsync(projectPath, CancellationToken.None));
+                }
             }
             catch (Exception ex)
             {

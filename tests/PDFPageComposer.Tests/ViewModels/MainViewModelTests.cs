@@ -570,23 +570,98 @@ public sealed partial class MainViewModelTests
     }
 
     [Fact]
-    public void AddSelectionToOutputCommand_creates_group_in_file_then_page_order()
+    public void AddSelectionToOutputCommand_creates_group_in_selection_order()
     {
         var first = CreateSourceFile(@"D:\Docs\a.pdf", 4);
         var second = CreateSourceFile(@"D:\Docs\b.pdf", 3);
         var viewModel = CreateViewModelWith(first, second);
         first.Pages[3].IsSelected = true;
-        first.Pages[1].IsSelected = true;
         second.Pages[2].IsSelected = true;
+        first.Pages[1].IsSelected = true;
         second.Pages[0].IsSelected = true;
 
         viewModel.AddSelectionToOutputCommand.Execute(null);
 
         var group = Assert.Single(viewModel.OutputGroups);
-        Assert.Equal([2, 4, 1, 3], group.Items.Select(item => item.SourcePageNumber));
-        Assert.Equal([first.Id, first.Id, second.Id, second.Id], group.Items.Select(item => item.SourceFileId));
+        Assert.Equal([4, 3, 2, 1], group.Items.Select(item => item.SourcePageNumber));
+        Assert.Equal([first.Id, second.Id, first.Id, second.Id], group.Items.Select(item => item.SourceFileId));
         Assert.Equal(4, viewModel.OutputPageCount);
         Assert.Equal("Đã thêm 4 trang vào đầu ra", viewModel.RenderStatus);
+    }
+
+    [Fact]
+    public void AddSelectionToOutputCommand_raises_PagesAppendedToOutput_only_when_pages_are_added()
+    {
+        var sourceFile = CreateSourceFile(@"D:\Docs\a.pdf", 2);
+        var viewModel = CreateViewModelWith(sourceFile);
+        var raised = 0;
+        viewModel.PagesAppendedToOutput += (_, _) => raised++;
+
+        viewModel.AddSelectionToOutputCommand.Execute(null);
+        Assert.Equal(0, raised);
+
+        SelectPagesAndAddToOutput(viewModel, sourceFile, 1);
+        Assert.Equal(1, raised);
+
+        viewModel.IsDuplexMode = true;
+        SelectPagesAndAddToOutput(viewModel, sourceFile, 2);
+        Assert.Equal(2, raised);
+    }
+
+    [Fact]
+    public void SelectPageCommand_numbers_pages_in_click_order_and_closes_gaps()
+    {
+        var sourceFile = CreateSourceFile(@"D:\Docs\a.pdf", 4);
+        var viewModel = CreateViewModelWith(sourceFile);
+
+        viewModel.SelectPageCommand.Execute(new PageSelectionRequest(sourceFile.Pages[2], SelectionGesture.Toggle));
+        viewModel.SelectPageCommand.Execute(new PageSelectionRequest(sourceFile.Pages[0], SelectionGesture.Toggle));
+        viewModel.SelectPageCommand.Execute(new PageSelectionRequest(sourceFile.Pages[3], SelectionGesture.Toggle));
+
+        Assert.Equal([2, 0, 1, 3], sourceFile.Pages.Select(page => page.SelectionOrder));
+
+        viewModel.SelectPageCommand.Execute(new PageSelectionRequest(sourceFile.Pages[2], SelectionGesture.Toggle));
+
+        Assert.Equal([1, 0, 0, 2], sourceFile.Pages.Select(page => page.SelectionOrder));
+
+        viewModel.AddSelectionToOutputCommand.Execute(null);
+
+        Assert.Equal([1, 4], viewModel.OutputGroups.Single().Items.Select(item => item.SourcePageNumber));
+        Assert.All(sourceFile.Pages, page => Assert.Equal(0, page.SelectionOrder));
+    }
+
+    [Fact]
+    public void UndoCommand_restores_selection_order()
+    {
+        var sourceFile = CreateSourceFile(@"D:\Docs\a.pdf", 3);
+        var viewModel = CreateViewModelWith(sourceFile);
+        viewModel.SelectPageCommand.Execute(new PageSelectionRequest(sourceFile.Pages[2], SelectionGesture.Toggle));
+        viewModel.SelectPageCommand.Execute(new PageSelectionRequest(sourceFile.Pages[0], SelectionGesture.Toggle));
+        viewModel.ClearAllSelectionCommand.Execute(null);
+
+        viewModel.UndoCommand.Execute(null);
+
+        Assert.Equal([2, 0, 1], sourceFile.Pages.Select(page => page.SelectionOrder));
+    }
+
+    [Fact]
+    public void OutputTrayItems_keeps_existing_cards_when_pages_are_added_or_selected()
+    {
+        var sourceFile = CreateSourceFile(@"D:\Docs\a.pdf", 3);
+        var viewModel = CreateViewModelWith(sourceFile);
+        SelectPagesAndAddToOutput(viewModel, sourceFile, 1);
+        var firstCard = viewModel.OutputTrayItems.Single();
+
+        viewModel.SelectPageCommand.Execute(new PageSelectionRequest(sourceFile.Pages[1], SelectionGesture.Toggle));
+        Assert.Same(firstCard, viewModel.OutputTrayItems.Single());
+
+        viewModel.AddSelectionToOutputCommand.Execute(null);
+        Assert.Same(firstCard, viewModel.OutputTrayItems[0]);
+
+        viewModel.MoveOutputItemDownCommand.Execute(firstCard);
+        Assert.Same(firstCard, viewModel.OutputTrayItems[1]);
+        Assert.Equal([1, 2], viewModel.OutputTrayItems.Select(item => item.OutputIndex));
+        Assert.Equal([2, 1], viewModel.OutputTrayItems.Select(item => item.SourcePageNumber));
     }
 
     [Fact]
@@ -1254,7 +1329,8 @@ public sealed partial class MainViewModelTests
             queue,
             cache,
             autoSave ?? new FakeAutoSaveService(),
-            new FakeUpdateService());
+            new FakeUpdateService(),
+            new ProjectPersistenceService());
     }
 
     private static void SelectPagesAndAddToOutput(MainViewModel viewModel, SourcePdfFile sourceFile, params int[] pageNumbers)
@@ -1290,7 +1366,39 @@ public sealed partial class MainViewModelTests
 
         public string? PickSaveCsvFile(string suggestedFileName, string? initialFolder) => null;
 
-        public bool Confirm(string message, string title) => false;
+        public string? OpenProjectPath { get; set; }
+
+        public string? SaveProjectPath { get; set; }
+
+        public int SaveProjectDialogCalls { get; private set; }
+
+        public bool ConfirmResult { get; set; }
+
+        public int ConfirmCalls { get; private set; }
+
+        public SaveChangesChoice SaveChangesAnswer { get; set; } = SaveChangesChoice.Cancel;
+
+        public int AskSaveChangesCalls { get; private set; }
+
+        public SaveChangesChoice AskSaveChanges(string message, string title)
+        {
+            AskSaveChangesCalls++;
+            return SaveChangesAnswer;
+        }
+
+        public string? PickOpenProjectFile() => OpenProjectPath;
+
+        public string? PickSaveProjectFile(string suggestedFileName, string? initialFolder)
+        {
+            SaveProjectDialogCalls++;
+            return SaveProjectPath;
+        }
+
+        public bool Confirm(string message, string title)
+        {
+            ConfirmCalls++;
+            return ConfirmResult;
+        }
     }
 
     private sealed class FakePdfExportService : IPdfExportService
@@ -1375,7 +1483,9 @@ public sealed partial class MainViewModelTests
                 throw new PdfMetadataException(filePath, error, "fake error");
             }
 
-            return Task.FromResult(files[filePath]);
+            return files.TryGetValue(filePath, out var file)
+                ? Task.FromResult(file)
+                : throw new PdfMetadataException(filePath, PdfMetadataError.NotFound, "fake not found");
         }
     }
 

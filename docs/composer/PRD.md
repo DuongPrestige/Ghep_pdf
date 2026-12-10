@@ -202,10 +202,7 @@ File PDF xuất phải được tạo theo đúng thứ tự hiển thị trong 
 
 ### BR-05 — Thứ tự chọn trang
 
-Khi thêm nhiều trang cùng lúc, mặc định sắp xếp theo:
-
-1. Thứ tự file trong vùng nguồn.
-2. Số trang tăng dần trong từng file.
+Khi thêm nhiều trang cùng lúc, trang được thêm theo **thứ tự chọn**: mỗi trang đang chọn hiện số 1, 2, 3… theo thứ tự bấm chọn; bỏ chọn một trang thì các số sau dồn lên. Chọn dải (Shift) hoặc **Chọn tất cả** đánh số theo số trang tăng dần. (Đổi 2026-12-10 từ "thứ tự file rồi số trang" theo yêu cầu người dùng.)
 
 Có thể cho phép người dùng thay đổi thứ tự sau khi thêm vào đầu ra.
 

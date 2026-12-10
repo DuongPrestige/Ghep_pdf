@@ -1,6 +1,6 @@
 # Tài liệu PDF Page Composer
 
-Phiên bản ứng dụng hiện tại: **1.4.0**. Mã task tiếp theo: **TASK-085**.
+Phiên bản ứng dụng hiện tại: **1.5.0**. Mã task tiếp theo: **TASK-090**.
 
 ## Cấu trúc
 
