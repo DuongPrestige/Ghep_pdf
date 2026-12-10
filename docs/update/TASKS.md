@@ -126,3 +126,14 @@ Completed: 2026-11-12
 Files changed: `src/PDFPageComposer.App/PDFPageComposer.App.csproj` (1.4.0), `latest.json`, `docs/CHANGELOG.md`, dòng phiên bản trong `README.md`, `docs/README.md`, `docs/update/RELEASE.md`, các `USER_GUIDE.md`.
 Verification: 404/404 test passed; publish `win-x64` self-contained chạy được (ProductVersion 1.4.0+5620427); release `v1.4.0` (id 443106393), asset tải lại khớp SHA256 `3C3BAA7B248619220DF59BF678BA6DF63D5282E68062009AC9784B5D159C1443`.
 Notes: Build bằng `-p:OutputPath=artifacts\build-v1.4.0\` vì bản đang chạy khóa `bin`. Project tự lưu có thêm `DuplexPairs` / `IsDuplexMode`; bản 1.3.4 mở project mới chỉ bỏ qua khay 2 mặt.
+
+### - [x] TASK-089 — Publish v1.5.0
+
+- **Mục tiêu:** Phát hành khay đầu ra nhanh, thứ tự chọn trang, Lưu / Mở / Phiên mới, tự cuộn khay (TASK-085 → TASK-088).
+- **Dependency:** TASK-088.
+- **Acceptance criteria:** Release `v1.5.0` có zip; `latest.json` trỏ tới 1.5.0 chỉ sau khi asset đã tải lại khớp SHA256.
+
+Completed: 2026-12-10
+Files changed: `src/PDFPageComposer.App/PDFPageComposer.App.csproj` (1.5.0), `latest.json`, `docs/CHANGELOG.md`, dòng phiên bản trong `README.md`, `docs/README.md`, `docs/update/RELEASE.md`, các `USER_GUIDE.md`.
+Verification: 419/419 test passed; publish `win-x64` self-contained chạy được (ProductVersion 1.5.0+8781253); release `v1.5.0` (id 476946283), asset tải lại khớp SHA256 `877A71CE0F26DA262F4FBD8CDCD395576A40ACAF7CAA93BCCE30BEDAF86AE14D`.
+Notes: Build bằng `-p:OutputPath=artifacts\build-v1.5.0\` để không đụng `bin` đang chạy. File phiên `.ppc` dùng cùng định dạng `ProjectState` (Version 1) với file tự lưu.

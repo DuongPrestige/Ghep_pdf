@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "downloadUrl": "https://github.com/DuongPrestige/Ghep_pdf/releases/download/v1.4.0/PDFPageComposer-v1.4.0.zip",
-  "sha256": "3C3BAA7B248619220DF59BF678BA6DF63D5282E68062009AC9784B5D159C1443",
-  "notes": "Ghep le: che do Ghep 2 mat - them mat 1 / mat 2 theo cap, chu ky tu lap, xuat 1 file mat 1 roi mat 2"
+  "version": "1.5.0",
+  "downloadUrl": "https://github.com/DuongPrestige/Ghep_pdf/releases/download/v1.5.0/PDFPageComposer-v1.5.0.zip",
+  "sha256": "877A71CE0F26DA262F4FBD8CDCD395576A40ACAF7CAA93BCCE30BEDAF86AE14D",
+  "notes": "Ghep le: khay dau ra khong con giat; danh so thu tu chon trang; Luu / Mo / Phien moi (.ppc); khay tu cuon xuong khi them trang"
 }
