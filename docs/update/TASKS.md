@@ -137,3 +137,14 @@ Completed: 2026-12-10
 Files changed: `src/PDFPageComposer.App/PDFPageComposer.App.csproj` (1.5.0), `latest.json`, `docs/CHANGELOG.md`, dòng phiên bản trong `README.md`, `docs/README.md`, `docs/update/RELEASE.md`, các `USER_GUIDE.md`.
 Verification: 419/419 test passed; publish `win-x64` self-contained chạy được (ProductVersion 1.5.0+8781253); release `v1.5.0` (id 476946283), asset tải lại khớp SHA256 `877A71CE0F26DA262F4FBD8CDCD395576A40ACAF7CAA93BCCE30BEDAF86AE14D`.
 Notes: Build bằng `-p:OutputPath=artifacts\build-v1.5.0\` để không đụng `bin` đang chạy. File phiên `.ppc` dùng cùng định dạng `ProjectState` (Version 1) với file tự lưu.
+
+### - [x] TASK-092 — Publish v1.5.1
+
+- **Mục tiêu:** Phát hành hỏi lại khi đóng ứng dụng (TASK-090) và giao diện thanh lệnh mới (TASK-091).
+- **Dependency:** TASK-091.
+- **Acceptance criteria:** Release `v1.5.1` có zip; `latest.json` trỏ tới 1.5.1 chỉ sau khi asset đã tải lại khớp SHA256.
+
+Completed: 2026-12-10
+Files changed: `src/PDFPageComposer.App/PDFPageComposer.App.csproj` (1.5.1), `latest.json`, `docs/CHANGELOG.md`, dòng phiên bản trong `README.md`, `docs/README.md`, `docs/update/RELEASE.md`, các `USER_GUIDE.md`.
+Verification: 421/421 test passed; publish `win-x64` self-contained chạy được (ProductVersion 1.5.1+66231f3); release `v1.5.1` (id 476968496), asset tải lại khớp SHA256 `F32E60CAF5AA88A40B1DD82ED8C60F2DDCDE07FDB033E7888DCEE4FE607374CF`.
+Notes: Chạy thử bản publish từ một bản sao ngoài thư mục publish để `logs\` không lọt vào zip.

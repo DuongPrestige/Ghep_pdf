@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "downloadUrl": "https://github.com/DuongPrestige/Ghep_pdf/releases/download/v1.5.0/PDFPageComposer-v1.5.0.zip",
-  "sha256": "877A71CE0F26DA262F4FBD8CDCD395576A40ACAF7CAA93BCCE30BEDAF86AE14D",
-  "notes": "Ghep le: khay dau ra khong con giat; danh so thu tu chon trang; Luu / Mo / Phien moi (.ppc); khay tu cuon xuong khi them trang"
+  "version": "1.5.1",
+  "downloadUrl": "https://github.com/DuongPrestige/Ghep_pdf/releases/download/v1.5.1/PDFPageComposer-v1.5.1.zip",
+  "sha256": "F32E60CAF5AA88A40B1DD82ED8C60F2DDCDE07FDB033E7888DCEE4FE607374CF",
+  "notes": "Hoi lai khi dong ung dung (luu phien chua luu); giao dien moi: thanh lenh chia nhom co mau, phien ban o goc phai"
 }
