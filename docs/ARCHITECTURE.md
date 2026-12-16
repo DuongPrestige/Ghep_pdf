@@ -13,7 +13,7 @@ Tài liệu mô tả phần dùng chung cho mọi module. Chi tiết từng modu
 | Ghép PDF | `PDFsharp` 6.2 (MIT) | copy page object, không rasterize |
 | Dữ liệu đơn TikTok | `Microsoft.Data.Sqlite` (MIT) | không dùng EF Core |
 | Settings, project | `System.Text.Json` | |
-| Log | `Serilog` + `Serilog.Sinks.File` | rolling theo ngày, giữ 14 file |
+| Log | `Serilog` + `Serilog.Sinks.File` | rolling theo ngày, giữ 30 file, nhiều cửa sổ app ghi chung một file |
 | Test | xUnit | 392 test |
 
 Không dùng iText hoặc thư viện AGPL. Trước khi thêm package mới phải kiểm tra license, tình trạng duy trì và tương thích .NET 10.
@@ -25,7 +25,7 @@ Chỉ có một project ứng dụng và một project test; không tách Domain
 ```text
 Ghep_pdf/
 ├── src/PDFPageComposer.App/
-│   ├── App.xaml(.cs)            # khởi động: Serilog, DI, kiểm tra phục hồi, mở MainWindow
+│   ├── App.xaml(.cs)            # khởi động: Serilog (`AppLogging`), bắt lỗi chung, DI, kiểm tra phục hồi, mở MainWindow
 │   ├── ServiceRegistration.cs   # AddPdfPageComposer() + AddTikTokModule(databasePath)
 │   ├── MainWindow.xaml(.cs)     # màn hình Ghép lẻ
 │   ├── Assets/app.ico           # logo
@@ -87,7 +87,7 @@ Mọi service đăng ký singleton. Cửa sổ và ViewModel TikTok là transien
 | Cài đặt (Foxit, cache, link update, cài đặt TikTok) | `%LOCALAPPDATA%\PDFPageComposer\settings.json` | JSON có `Version` |
 | Dữ liệu đơn TikTok | `%LOCALAPPDATA%\PDFPageComposer\tiktok.db` | SQLite, migration có version (v6) |
 | Project / phục hồi Ghép lẻ | file `.ppc` người dùng lưu (**Lưu phiên**); tự lưu phục hồi ở `%LOCALAPPDATA%\PDFPageComposer\recovery.ppc.json` | JSON có `Version` |
-| Log | `logs/pdf-page-composer-YYYYMMDD.log` trong thư mục làm việc | text |
+| Log | `%LOCALAPPDATA%\PDFPageComposer\logs\pdf-page-composer-YYYYMMDD.log` | text; mỗi dòng có `pid` của cửa sổ app ghi nó |
 
 Cập nhật phần mềm chỉ thay file trong thư mục cài đặt, không đụng tới dữ liệu ở `%LOCALAPPDATA%`.
 
@@ -95,6 +95,9 @@ Cập nhật phần mềm chỉ thay file trong thư mục cài đặt, không �
 
 - Ứng dụng chạy offline, trừ nút Check update (tải `latest.json` và file zip từ GitHub).
 - Không log nội dung PDF, mật khẩu, hoặc dữ liệu người nhận của đơn TikTok; module TikTok không lưu tên người nhận, số điện thoại, địa chỉ.
+- Được log: đường dẫn file, số trang, loại lỗi và stack trace. Lúc khởi động log thêm phiên bản, thư mục exe, thư mục làm việc, hệ điều hành, culture và ANSI code page (`AppLogging.LogEnvironment`).
+- Bắt lỗi chung (`App.xaml.cs`): lỗi trên UI thread không ai bắt (kể cả lỗi thoát ra từ async command) được ghi log, hiện hộp báo lỗi rồi cho dùng tiếp; lỗi ở thread khác (`AppDomain.UnhandledException`) và task không được await (`TaskScheduler.UnobservedTaskException`) cũng được ghi log.
+- Nút **Mở log** trên thanh lệnh mở thư mục log để người dùng gửi file khi báo lỗi.
 
 ## Build, test, phát hành
 

@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng PDF Page Composer
 
-Áp dụng cho phiên bản 1.5.1.
+Áp dụng cho phiên bản 1.5.2.
 
 Ứng dụng có hai phần:
 
@@ -17,5 +17,6 @@
 
 ## Khi gặp lỗi
 
-- Log nằm trong thư mục `logs` cạnh file `PDFPageComposer.App.exe`, mỗi ngày một file, giữ 14 ngày.
+- Bấm **Mở log** trên thanh lệnh (nhóm KHÁC) để mở thư mục log `%LOCALAPPDATA%\PDFPageComposer\logs`. Mỗi ngày một file, giữ 30 ngày. Khi báo lỗi, gửi file của ngày bị lỗi.
+- Từ bản 1.5.2, lỗi không mong muốn hiện hộp thông báo thay vì tắt ứng dụng mà không báo gì. Bản 1.5.1 trở về trước ghi log vào thư mục `logs` cạnh file `PDFPageComposer.App.exe`.
 - Dữ liệu đơn TikTok nằm ở `%LOCALAPPDATA%\PDFPageComposer\tiktok.db`; cài đặt ở `%LOCALAPPDATA%\PDFPageComposer\settings.json`. Cập nhật phần mềm không xóa hai file này.

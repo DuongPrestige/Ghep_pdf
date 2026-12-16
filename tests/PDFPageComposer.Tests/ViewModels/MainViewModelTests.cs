@@ -1237,6 +1237,46 @@ public sealed partial class MainViewModelTests
 
 
     [Fact]
+    public async Task ExportPdfCommand_shows_error_box_with_source_path_when_export_fails()
+    {
+        var sourceFile = CreateSourceFile(@"D:\Docs\a.pdf", 1);
+        var export = new FakePdfExportService
+        {
+            ExportException = new PdfExportException(PdfExportError.MissingSource, "missing", sourceFilePath: @"D:\Docs\a.pdf")
+        };
+        var dialog = new FakeFileDialogService([], outputPath: @"D:\Out\merged.pdf");
+        var viewModel = CreateViewModelWithServices(fileDialog: dialog, export: export);
+        viewModel.SourceFiles.Add(sourceFile);
+        sourceFile.Pages[0].IsSelected = true;
+        viewModel.AddSelectionToOutputCommand.Execute(null);
+
+        await viewModel.ExportPdfCommand.ExecuteAsync(null);
+
+        Assert.Equal(@"Thiếu file PDF nguồn: D:\Docs\a.pdf", viewModel.RenderStatus);
+        var message = Assert.Single(dialog.ErrorMessages);
+        Assert.Contains(@"D:\Docs\a.pdf", message);
+        Assert.False(viewModel.IsExporting);
+    }
+
+    [Fact]
+    public async Task ExportPdfCommand_reports_unexpected_exception_instead_of_throwing()
+    {
+        var sourceFile = CreateSourceFile(@"D:\Docs\a.pdf", 1);
+        var export = new FakePdfExportService { ExportException = new InvalidCastException("boom") };
+        var dialog = new FakeFileDialogService([], outputPath: @"D:\Out\merged.pdf");
+        var viewModel = CreateViewModelWithServices(fileDialog: dialog, export: export);
+        viewModel.SourceFiles.Add(sourceFile);
+        sourceFile.Pages[0].IsSelected = true;
+        viewModel.AddSelectionToOutputCommand.Execute(null);
+
+        await viewModel.ExportPdfCommand.ExecuteAsync(null);
+
+        Assert.Equal("Không thể xuất PDF: boom", viewModel.RenderStatus);
+        Assert.Single(dialog.ErrorMessages);
+        Assert.False(viewModel.IsExporting);
+    }
+
+    [Fact]
     public async Task ExportPdfCommand_reports_empty_output_without_dialog()
     {
         var export = new FakePdfExportService();
@@ -1330,7 +1370,8 @@ public sealed partial class MainViewModelTests
             cache,
             autoSave ?? new FakeAutoSaveService(),
             new FakeUpdateService(),
-            new ProjectPersistenceService());
+            new ProjectPersistenceService(),
+            new FakeProcessLauncher());
     }
 
     private static void SelectPagesAndAddToOutput(MainViewModel viewModel, SourcePdfFile sourceFile, params int[] pageNumbers)
@@ -1341,6 +1382,21 @@ public sealed partial class MainViewModelTests
         }
 
         viewModel.AddSelectionToOutputCommand.Execute(null);
+    }
+
+    private sealed class FakeProcessLauncher : IProcessLauncher
+    {
+        public List<string> StartedFiles { get; } = [];
+
+        public void StartFile(string filePath) => StartedFiles.Add(filePath);
+
+        public void StartExecutable(string executablePath, string argument)
+        {
+        }
+
+        public void StartProcess(string fileName, IEnumerable<string> arguments)
+        {
+        }
     }
 
     private sealed class FakeFileDialogService : IFileDialogService
@@ -1399,6 +1455,10 @@ public sealed partial class MainViewModelTests
             ConfirmCalls++;
             return ConfirmResult;
         }
+
+        public List<string> ErrorMessages { get; } = [];
+
+        public void ShowError(string message, string title) => ErrorMessages.Add(message);
     }
 
     private sealed class FakePdfExportService : IPdfExportService
@@ -1412,6 +1472,8 @@ public sealed partial class MainViewModelTests
         /// <summary>Every export: output path and the (file id, page number) of each page in order.</summary>
         public List<(string Path, List<(Guid FileId, int Page)> Pages)> Exports { get; } = [];
 
+        public Exception? ExportException { get; set; }
+
         public Task ExportAsync(
             IReadOnlyCollection<SourcePdfFile> sourceFiles,
             IReadOnlyCollection<OutputGroup> groups,
@@ -1419,6 +1481,11 @@ public sealed partial class MainViewModelTests
             IProgress<int>? progress,
             CancellationToken cancellationToken)
         {
+            if (ExportException is not null)
+            {
+                return Task.FromException(ExportException);
+            }
+
             SourceFileCount = sourceFiles.Count;
             GroupCount = groups.Count;
             OutputPath = outputPath;

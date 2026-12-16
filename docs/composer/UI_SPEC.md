@@ -15,7 +15,7 @@ Tài liệu đi kèm `docs/composer/PRD.md` và `docs/composer/TECH_SPEC.md`. Ph
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ Thanh lệnh: TỆP PDF | PHIÊN | CHỌN TRANG | CHẾ ĐỘ | CỠ ẢNH | CHỈNH SỬA | ĐẦU RA ·· KHÁC: Check update | Đơn TikTok | v1.5.0 │
+│ Thanh lệnh: TỆP PDF | PHIÊN | CHỌN TRANG | CHẾ ĐỘ | CỠ ẢNH | CHỈNH SỬA | ĐẦU RA ·· KHÁC: Check update | Mở log | Đơn TikTok | v1.5.0 │
 ├──────────────────────────────────────────────────────┬───────────────────────┤
 │ SOURCE WORKSPACE (70–75%)                            │ OUTPUT TRAY (25–30%)  │
 │                                                      │                       │
@@ -41,7 +41,7 @@ Phần đầu cửa sổ chỉ có một **thanh lệnh** nền trắng (TASK-09
   - **CỠ ẢNH**: slider zoom thumbnail.
   - **CHỈNH SỬA**: **Hoàn tác**, **Làm lại**.
   - **ĐẦU RA**: **Xem trước đầu ra** (xanh ngọc nhạt), **Xuất PDF** (xanh lá đậm).
-  - **KHÁC** (sát góc phải): **Check update**, **Đơn TikTok** (đỏ hồng) và nhãn phiên bản `vX.Y.Z` (chữ xanh, nền xanh nhạt).
+  - **KHÁC** (sát góc phải): **Check update**, **Mở log** (mở thư mục log), **Đơn TikTok** (đỏ hồng) và nhãn phiên bản `vX.Y.Z` (chữ xanh, nền xanh nhạt).
 - Mọi nút trong cửa sổ bo góc 6px, sáng/tối nhẹ khi rê chuột, mờ khi bị tắt.
 - Tiêu đề vùng **Tất cả file và trang** (vạch xanh, chip số file · số trang), **Khay đầu ra** (vạch xanh lá, chip số trang), **Khay 2 mặt** (vạch tím).
 - Nút **Xóa file** chung trên toolbar đã bỏ (chưa từng có chức năng); xóa file bằng nút **Xóa** ở từng file.

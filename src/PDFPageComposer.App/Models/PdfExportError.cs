@@ -8,5 +8,6 @@ public enum PdfExportError
     SourceChanged,
     InvalidPage,
     DestinationUnavailable,
+    SourceUnreadable,
     Unknown
 }

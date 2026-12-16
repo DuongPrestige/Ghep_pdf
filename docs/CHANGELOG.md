@@ -2,6 +2,13 @@
 
 Mỗi phiên bản là một GitHub Release `vX.Y.Z` có file `PDFPageComposer-vX.Y.Z.zip`. Máy người dùng nhận bản mới qua nút **Check update** (xem `docs/update/`).
 
+## 1.5.2 — 2026-12-16
+
+- Log chuyển về `%LOCALAPPDATA%\PDFPageComposer\logs`, luôn ghi được dù app cài ở đâu; nút **Mở log** trên thanh lệnh mở thư mục này để gửi khi báo lỗi.
+- Xuất PDF lỗi thì hiện hộp thông báo ghi lý do và đường dẫn file nguồn gây lỗi (thiếu file, file đã thay đổi, file bị khóa hoặc không đọc được), không chỉ ở thanh trạng thái.
+- Lỗi không mong muốn được ghi log và hiện hộp thông báo thay vì tắt ứng dụng mà không báo gì.
+- Log ghi thêm thông tin máy lúc khởi động, quá trình xuất, lỗi import, lỗi hiển thị trang, file nguồn bị thiếu khi mở phiên.
+
 ## 1.5.1 — 2026-12-10
 
 - Bấm **X** đóng ứng dụng thì được hỏi lại; còn thay đổi chưa lưu thì hỏi **Có** (lưu rồi đóng) / **Không** / **Hủy**.

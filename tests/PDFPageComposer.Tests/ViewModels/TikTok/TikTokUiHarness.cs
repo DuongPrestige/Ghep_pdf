@@ -299,6 +299,10 @@ internal sealed class TikTokUiHarness : IDisposable
             LastConfirmMessage = message;
             return ConfirmResult;
         }
+
+        public void ShowError(string message, string title)
+        {
+        }
     }
 
     internal sealed class FakeFoxit : IFoxitLauncherService

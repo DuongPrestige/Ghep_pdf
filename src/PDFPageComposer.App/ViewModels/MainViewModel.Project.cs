@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PDFPageComposer.App.Models;
 using PDFPageComposer.App.Services;
+using Serilog;
 
 namespace PDFPageComposer.App.ViewModels;
 
@@ -108,6 +109,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or NotSupportedException)
         {
+            Log.Warning(ex, "Could not open session {ProjectPath}", projectPath);
             RenderStatus = $"Không mở được phiên {Path.GetFileName(projectPath)}: {DescribeProjectError(ex)}";
             return;
         }
@@ -117,6 +119,11 @@ public partial class MainViewModel
         thumbnailCacheService.Clear();
         ApplyProjectSnapshot(ProjectStateMapper.ToSession(state));
         var stillMissing = await FindMovedSourceFilesAsync(projectPath, cancellationToken);
+        Log.Information("Session opened: {ProjectPath}, {SourceCount} source files, {MissingCount} missing", projectPath, SourceFiles.Count, stillMissing.Count);
+        foreach (var sourceFile in SourceFiles.Where(file => file.IsMissing))
+        {
+            Log.Warning("Session source file not found: {FilePath}", sourceFile.FilePath);
+        }
 
         CurrentProjectPath = Path.GetFullPath(projectPath);
         HasUnsavedChanges = false;
@@ -192,6 +199,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Log.Warning(ex, "Could not save session {ProjectPath}", path);
             RenderStatus = $"Không lưu được phiên: {DescribeProjectError(ex)}";
             return false;
         }

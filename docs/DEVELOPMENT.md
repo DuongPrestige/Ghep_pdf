@@ -44,7 +44,7 @@ dotnet test .\tests\PDFPageComposer.Tests\PDFPageComposer.Tests.csproj
 
 - Cài đặt: `%LOCALAPPDATA%\PDFPageComposer\settings.json`.
 - Đơn TikTok: `%LOCALAPPDATA%\PDFPageComposer\tiktok.db` (mở bằng DB Browser for SQLite). Muốn thử trên dữ liệu thật mà không ảnh hưởng, copy file này ra chỗ khác rồi trỏ test harness vào bản copy.
-- Log: thư mục `logs` trong thư mục làm việc khi chạy app.
+- Log: `%LOCALAPPDATA%\PDFPageComposer\logs\` (nút **Mở log** trên thanh lệnh).
 
 ## Quy ước
 

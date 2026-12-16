@@ -31,4 +31,7 @@ public interface IFileDialogService
 
     /// <summary>Yes/No warning box for a destructive action. Returns true when the user chose Yes.</summary>
     bool Confirm(string message, string title);
+
+    /// <summary>OK box reporting an error the user must notice (not only a status-bar line).</summary>
+    void ShowError(string message, string title);
 }

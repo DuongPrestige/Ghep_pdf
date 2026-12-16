@@ -143,6 +143,73 @@ public sealed class PdfExportServiceTests
 
 
     [Fact]
+    public async Task ExportAsync_reports_missing_source_with_its_path()
+    {
+        using var fixture = await ExportFixture.CreateAsync();
+        var source = fixture.SourceFiles[0];
+        File.Delete(source.FilePath);
+
+        var exception = await Assert.ThrowsAsync<PdfExportException>(
+            () => fixture.ExportService.ExportAsync(fixture.SourceFiles, SinglePageGroup(source), fixture.OutputPath, null, CancellationToken.None));
+
+        Assert.Equal(PdfExportError.MissingSource, exception.Error);
+        Assert.Equal(source.FilePath, exception.SourceFilePath);
+    }
+
+    [Fact]
+    public async Task ExportAsync_reports_locked_source_as_unreadable()
+    {
+        using var fixture = await ExportFixture.CreateAsync();
+        var source = fixture.SourceFiles[0];
+        using var lockStream = new FileStream(source.FilePath, FileMode.Open, FileAccess.Read, FileShare.None);
+
+        var exception = await Assert.ThrowsAsync<PdfExportException>(
+            () => fixture.ExportService.ExportAsync(fixture.SourceFiles, SinglePageGroup(source), fixture.OutputPath, null, CancellationToken.None));
+
+        Assert.Equal(PdfExportError.SourceUnreadable, exception.Error);
+        Assert.Equal(source.FilePath, exception.SourceFilePath);
+        Assert.False(File.Exists(fixture.OutputPath));
+    }
+
+    [Fact]
+    public async Task ExportAsync_reports_source_pdfsharp_cannot_parse_as_unreadable()
+    {
+        using var fixture = await ExportFixture.CreateAsync();
+        var brokenPath = Path.Combine(fixture.DirectoryPath, "broken.pdf");
+        await File.WriteAllTextAsync(brokenPath, "%PDF-1.4\nthis is not a real pdf body\n%%EOF");
+        var info = new FileInfo(brokenPath);
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(brokenPath)));
+        var brokenId = Guid.NewGuid();
+        var broken = new SourcePdfFile(
+            brokenId,
+            brokenPath,
+            "broken.pdf",
+            1,
+            info.Length,
+            $"{hash}:{info.Length}:{info.LastWriteTimeUtc.Ticks}",
+            pages: [new SourcePdfPage(Guid.NewGuid(), brokenId, 1)]);
+
+        var exception = await Assert.ThrowsAsync<PdfExportException>(
+            () => fixture.ExportService.ExportAsync([broken], SinglePageGroup(broken), fixture.OutputPath, null, CancellationToken.None));
+
+        Assert.Equal(PdfExportError.SourceUnreadable, exception.Error);
+        Assert.Equal(brokenPath, exception.SourceFilePath);
+        Assert.Empty(Directory.GetFiles(fixture.DirectoryPath, "*.tmp"));
+    }
+
+    private static OutputGroup[] SinglePageGroup(SourcePdfFile source)
+    {
+        var groupId = Guid.NewGuid();
+        return
+        [
+            new OutputGroup(groupId, "Group 1", DateTimeOffset.UtcNow,
+            [
+                new OutputPageItem(Guid.NewGuid(), groupId, source.Id, 1)
+            ])
+        ];
+    }
+
+    [Fact]
     public async Task ExportAsync_creates_required_ten_page_example_order()
     {
         using var fixture = await ExportFixture.CreateTenPageExampleAsync();

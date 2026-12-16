@@ -170,6 +170,13 @@ public sealed class FileDialogService : IFileDialogService
             _ => SaveChangesChoice.Cancel
         };
 
+    public void ShowError(string message, string title) =>
+        System.Windows.MessageBox.Show(
+            message,
+            title,
+            System.Windows.MessageBoxButton.OK,
+            System.Windows.MessageBoxImage.Error);
+
     public bool Confirm(string message, string title) =>
         System.Windows.MessageBox.Show(
             message,

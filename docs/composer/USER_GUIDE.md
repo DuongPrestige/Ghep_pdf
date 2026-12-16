@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng — Ghép lẻ PDF
 
-Áp dụng cho phiên bản 1.5.1. Đây là màn hình chính khi mở ứng dụng (mở ở chế độ toàn màn hình).
+Áp dụng cho phiên bản 1.5.2. Đây là màn hình chính khi mở ứng dụng (mở ở chế độ toàn màn hình).
 
 ## Mở file PDF
 
@@ -69,6 +69,7 @@ Lưu ý:
 1. Kiểm tra lại thứ tự trang.
 2. Bấm **Xuất PDF**. Ứng dụng không ghi đè PDF nguồn và không rasterize trang.
 3. Sau khi xuất, file được mở bằng Foxit PDF Reader nếu có, hoặc bằng trình xem mặc định của Windows.
+4. Nếu xuất lỗi, ứng dụng hiện hộp thông báo ghi lý do và đường dẫn file nguồn gây lỗi (thiếu file, file đã thay đổi, file bị ứng dụng khác khóa hoặc không đọc được). Chi tiết được ghi vào log, mở bằng nút **Mở log**.
 
 ## Lưu phiên và mở lại
 

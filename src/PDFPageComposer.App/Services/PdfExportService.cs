@@ -124,12 +124,22 @@ public sealed class PdfExportService : IPdfExportService
 
             if (!File.Exists(fullSourcePath))
             {
-                throw new PdfExportException(PdfExportError.MissingSource, "A source PDF is missing.");
+                throw new PdfExportException(PdfExportError.MissingSource, "A source PDF is missing.", sourceFilePath: fullSourcePath);
             }
 
-            if (!string.Equals(ComputeFingerprint(fullSourcePath), sourceFile.Fingerprint, StringComparison.Ordinal))
+            string fingerprint;
+            try
             {
-                throw new PdfExportException(PdfExportError.SourceChanged, "A source PDF has changed since import.");
+                fingerprint = ComputeFingerprint(fullSourcePath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new PdfExportException(PdfExportError.SourceUnreadable, "A source PDF could not be read.", ex, fullSourcePath);
+            }
+
+            if (!string.Equals(fingerprint, sourceFile.Fingerprint, StringComparison.Ordinal))
+            {
+                throw new PdfExportException(PdfExportError.SourceChanged, "A source PDF has changed since import.", sourceFilePath: fullSourcePath);
             }
         }
 
@@ -160,7 +170,16 @@ public sealed class PdfExportService : IPdfExportService
             var fullPath = Path.GetFullPath(filePath);
             if (!documents.TryGetValue(fullPath, out var document))
             {
-                document = PdfReader.Open(fullPath, PdfDocumentOpenMode.Import);
+                try
+                {
+                    document = PdfReader.Open(fullPath, PdfDocumentOpenMode.Import);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    // Locked or unreadable source, or a file PDFium (import, thumbnails) accepts but PDFsharp cannot parse.
+                    throw new PdfExportException(PdfExportError.SourceUnreadable, "PDFsharp could not read a source PDF.", ex, fullPath);
+                }
+
                 documents.Add(fullPath, document);
             }
 

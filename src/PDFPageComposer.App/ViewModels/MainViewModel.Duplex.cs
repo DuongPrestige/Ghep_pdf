@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PDFPageComposer.App.Models;
 using PDFPageComposer.App.Services;
+using Serilog;
 
 namespace PDFPageComposer.App.ViewModels;
 
@@ -331,12 +332,14 @@ public partial class MainViewModel
             ExportProgressPercent = 0;
             IsExporting = true;
 
+            LogExportStart("duplex", sheetCount * 2, chosenPath);
             await pdfExportService.ExportAsync(
                 SourceFiles,
                 DuplexLayout.ToExportGroups(DuplexPairs),
                 chosenPath,
                 CreateExportProgress(0),
                 cancellationToken);
+            Log.Information("Export finished: {OutputPath}", chosenPath);
 
             ExportProgressPercent = 100;
             RenderStatus = $"Đã xuất PDF: {Path.GetFileName(chosenPath)} (mặt 1: trang 1–{sheetCount}, mặt 2: trang {sheetCount + 1}–{sheetCount * 2})";
@@ -344,11 +347,12 @@ public partial class MainViewModel
         }
         catch (OperationCanceledException)
         {
+            Log.Information("Export cancelled");
             RenderStatus = "Đã hủy xuất PDF";
         }
-        catch (PdfExportException ex)
+        catch (Exception ex)
         {
-            RenderStatus = DescribeExportError(ex.Error);
+            ReportExportFailure(ex, chosenPath);
         }
         finally
         {
@@ -377,6 +381,7 @@ public partial class MainViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
+            Log.Warning(ex, "Exported PDF could not be opened: {OutputPath}", path);
             RenderStatus = $"Đã xuất PDF nhưng không mở được file: {Path.GetFileName(path)}";
         }
     }

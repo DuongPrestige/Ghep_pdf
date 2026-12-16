@@ -679,6 +679,17 @@ Files changed: `MainWindow.xaml` (style nút bo góc dùng chung, thanh lệnh t
 Verification: build 0 warning; 421/421 test passed (gồm smoke test mở cửa sổ thật); chụp màn hình cửa sổ kiểm tra bố cục ở 2560 px.
 Notes: Bản đầu có thêm thanh tiêu đề nền xanh đậm phía trên; theo phản hồi đã bỏ, chỉ giữ một thanh lệnh, **Check update / Đơn TikTok / phiên bản** chuyển sang góc phải thanh lệnh. Bỏ nút **Xóa file** trên toolbar vì không gắn lệnh nào (xóa file dùng nút **Xóa** ở từng file). Thanh lệnh dùng `WrapPanel` nên cửa sổ hẹp thì xuống dòng thay vì bị cắt.
 
+### - [x] TASK-093 — Ghi log và báo lỗi để chẩn đoán lỗi trên máy khác
+
+- **Mục tiêu:** Máy khác xuất PDF không được mà không có thông báo, log không có thông tin gì. Cần log đủ để phân tích và lỗi phải hiện ra cho người dùng.
+- **Dependency:** TASK-091.
+- **Acceptance criteria:** Log ghi ở thư mục luôn ghi được, không phụ thuộc thư mục cài hay thư mục làm việc; nhiều cửa sổ app ghi chung một file; log thông tin môi trường lúc khởi động; lỗi không bắt được ghi log và hiện hộp thông báo thay vì tắt app; xuất PDF ghi log lúc bắt đầu, xong và lỗi; lỗi xuất hiện hộp thông báo kèm đường dẫn file nguồn gây lỗi; lỗi import, render, mở / lưu phiên được ghi log; có nút **Mở log**; không log nội dung PDF.
+
+Completed: 2026-12-15
+Files changed: `Services/AppLogging.cs` (mới), `App.xaml.cs` (bắt lỗi chung), `Models/PdfExportError.cs` (`SourceUnreadable`), `Models/PdfExportException.cs` (`SourceFilePath`), `Services/PdfExportService.cs`, `Interfaces/IFileDialogService.cs` + `Services/FileDialogService.cs` (`ShowError`), `ViewModels/MainViewModel.cs` (`ReportExportFailure`, `LogRenderFailure`, `OpenLogFolderCommand`, thêm `IProcessLauncher`), `ViewModels/MainViewModel.Duplex.cs`, `ViewModels/MainViewModel.Project.cs`, `ViewModels/TikTok/PrintFileRunner.cs`, `MainWindow.xaml` (nút **Mở log**); `tests/.../PdfExportServiceTests.cs`, `MainViewModelTests.cs`, `TikTok/TikTokUiHarness.cs`; `docs/ARCHITECTURE.md`, `DEVELOPMENT.md`, `USER_GUIDE.md`, `composer/UI_SPEC.md`, `composer/TECH_SPEC.md`, `composer/USER_GUIDE.md`.
+Verification: build 0 warning; 426/426 test passed (5 test mới: thiếu file nguồn kèm đường dẫn, file nguồn bị khóa, file PDFsharp không đọc được, ViewModel hiện hộp lỗi kèm đường dẫn, lỗi bất ngờ không làm sập lệnh). Chạy app thật với thư mục làm việc `C:\Windows`: log ghi vào `%LOCALAPPDATA%\PDFPageComposer\logs` kèm phiên bản, OS, ANSI code page.
+Notes: Log của máy lỗi (bản 1.5.1) chỉ có dòng khởi động; có file `_001`, `_002` nghĩa là nhiều cửa sổ app chạy cùng lúc. Trước đây lỗi xuất chỉ hiện ở status bar, và lỗi ngoài `PdfExportException` (ví dụ file nguồn bị khóa khi tính fingerprint, hoặc PDFsharp không parse được) thoát khỏi async command làm app tắt mà không báo. Đã thử đường dẫn tiếng Việt (`NGÀY 15.12`, `Đ`, `ư`) và PDF có mật khẩu chủ: đọc, render, xuất đều chạy, nên không phải nguyên nhân. Nguyên nhân gốc trên máy kia chưa xác định; cần log của bản mới.
+
 ## Phase 12 — Ghép 2 mặt
 
 ### - [x] TASK-083 — Chế độ Ghép 2 mặt

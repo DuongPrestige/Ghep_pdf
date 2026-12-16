@@ -218,6 +218,10 @@
                                 Command="{Binding CheckForUpdateCommand}"
                                 Content="Check update"
                                 ToolTip="Tải và cài bản mới nếu có" />
+                        <Button Style="{StaticResource ToolbarButton}"
+                                Command="{Binding OpenLogFolderCommand}"
+                                Content="Mở log"
+                                ToolTip="Mở thư mục chứa file log (gửi file này khi cần báo lỗi)" />
                         <Button Style="{StaticResource TikTokButton}"
                                 Content="Đơn TikTok"
                                 ToolTip="Mở cửa sổ quản lý đơn TikTok"

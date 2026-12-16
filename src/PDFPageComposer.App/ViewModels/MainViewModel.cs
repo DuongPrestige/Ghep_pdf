@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using PDFPageComposer.App.Interfaces;
 using PDFPageComposer.App.Models;
 using PDFPageComposer.App.Services;
+using Serilog;
 
 namespace PDFPageComposer.App.ViewModels;
 
@@ -36,6 +37,8 @@ public partial class MainViewModel : ObservableObject
     private readonly IAutoSaveService autoSaveService;
     private readonly IUpdateService updateService;
     private readonly IProjectPersistenceService projectPersistenceService;
+    private readonly IProcessLauncher processLauncher;
+    private readonly HashSet<string> loggedRenderFailures = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<AppHistorySnapshot> undoHistory = [];
     private readonly List<AppHistorySnapshot> redoHistory = [];
     private CancellationTokenSource? previewRenderCancellation;
@@ -51,7 +54,8 @@ public partial class MainViewModel : ObservableObject
         IThumbnailCacheService thumbnailCacheService,
         IAutoSaveService autoSaveService,
         IUpdateService updateService,
-        IProjectPersistenceService projectPersistenceService)
+        IProjectPersistenceService projectPersistenceService,
+        IProcessLauncher processLauncher)
     {
         this.fileDialogService = fileDialogService;
         this.pdfMetadataService = pdfMetadataService;
@@ -63,6 +67,7 @@ public partial class MainViewModel : ObservableObject
         this.autoSaveService = autoSaveService;
         this.updateService = updateService;
         this.projectPersistenceService = projectPersistenceService;
+        this.processLauncher = processLauncher;
     }
 
     [ObservableProperty]
@@ -409,6 +414,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (PdfMetadataException ex)
         {
+            Log.Warning(ex, "Relink failed for {FilePath}: {Error}", ex.FilePath, ex.Error);
             RenderStatus = $"{Path.GetFileName(ex.FilePath)}: {DescribeError(ex.Error)}";
             return;
         }
@@ -470,6 +476,7 @@ public partial class MainViewModel : ObservableObject
             }
             catch (PdfMetadataException ex)
             {
+                Log.Warning(ex, "Import failed for {FilePath}: {Error}", ex.FilePath, ex.Error);
                 var errorMessage = $"{Path.GetFileName(ex.FilePath)}: {DescribeError(ex.Error)}";
                 ImportErrors.Add(errorMessage);
                 RenderStatus = errorMessage;
@@ -739,6 +746,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            LogRenderFailure(sourceFile.FilePath, ex);
             page.SetThumbnailError(ex.Message);
         }
     }
@@ -1138,6 +1146,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            LogRenderFailure(sourceFile.FilePath, ex);
             PreviewImage = null;
             PreviewError = ex.Message;
             PreviewState = ThumbnailState.Error;
@@ -1447,7 +1456,9 @@ public partial class MainViewModel : ObservableObject
                 RenderStatus = $"Đang xuất {pageCount}/{OutputPageCount} trang";
             });
 
+            LogExportStart("normal", OutputPageCount, outputPath);
             await pdfExportService.ExportAsync(SourceFiles, OutputGroups, outputPath, progress, cancellationToken);
+            Log.Information("Export finished: {OutputPath}", outputPath);
             ExportProgressPercent = 100;
             OnPropertyChanged(nameof(ExportProgressText));
             RenderStatus = $"Đã xuất PDF: {Path.GetFileName(outputPath)}";
@@ -1457,16 +1468,18 @@ public partial class MainViewModel : ObservableObject
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
             {
+                Log.Warning(ex, "Exported PDF could not be opened: {OutputPath}", outputPath);
                 RenderStatus = $"Đã xuất PDF nhưng không mở được file: {Path.GetFileName(outputPath)}";
             }
         }
         catch (OperationCanceledException)
         {
+            Log.Information("Export cancelled");
             RenderStatus = "Đã hủy xuất PDF";
         }
-        catch (PdfExportException ex)
+        catch (Exception ex)
         {
-            RenderStatus = DescribeExportError(ex.Error);
+            ReportExportFailure(ex, outputPath);
         }
         finally
         {
@@ -1784,6 +1797,77 @@ public partial class MainViewModel : ObservableObject
         };
     }
 
+    private void LogExportStart(string mode, int pageCount, string outputPath)
+    {
+        Log.Information(
+            "Export ({Mode}) started: {PageCount} pages from {SourceCount} source files to {OutputPath}",
+            mode,
+            pageCount,
+            SourceFiles.Count,
+            outputPath);
+        foreach (var sourceFile in SourceFiles)
+        {
+            Log.Information("Export source: {FilePath} ({PageCount} pages, missing: {IsMissing})", sourceFile.FilePath, sourceFile.PageCount, sourceFile.IsMissing);
+        }
+    }
+
+    /// <summary>
+    /// Every export failure is logged and shown in a message box: a status-bar line alone is easy to miss, and an
+    /// exception escaping an async command would otherwise close the application without a word.
+    /// </summary>
+    private void ReportExportFailure(Exception exception, string outputPath)
+    {
+        string message;
+        if (exception is PdfExportException exportException)
+        {
+            Log.Warning(
+                exception,
+                "Export failed: {Error}, source {SourceFile}, output {OutputPath}",
+                exportException.Error,
+                exportException.SourceFilePath,
+                outputPath);
+            message = DescribeExportError(exportException.Error);
+            if (exportException.SourceFilePath is not null)
+            {
+                message += $": {exportException.SourceFilePath}";
+            }
+        }
+        else
+        {
+            Log.Error(exception, "Export failed with an unexpected error, output {OutputPath}", outputPath);
+            message = $"Không thể xuất PDF: {exception.Message}";
+        }
+
+        RenderStatus = message;
+        fileDialogService.ShowError(
+            $"{message}\n\nChi tiết đã được ghi vào log (nút \"Mở log\" trên thanh lệnh).",
+            "Xuất PDF không thành công");
+    }
+
+    /// <summary>Logs a thumbnail / preview render failure once per file and message, so a broken file does not flood the log.</summary>
+    private void LogRenderFailure(string filePath, Exception exception)
+    {
+        if (loggedRenderFailures.Add($"{filePath}|{exception.GetType().FullName}|{exception.Message}"))
+        {
+            Log.Warning(exception, "Render failed for {FilePath} (exists: {Exists})", filePath, File.Exists(filePath));
+        }
+    }
+
+    [RelayCommand]
+    private void OpenLogFolder()
+    {
+        try
+        {
+            Directory.CreateDirectory(AppLogging.LogDirectory);
+            processLauncher.StartFile(AppLogging.LogDirectory);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Log.Warning(ex, "Could not open the log folder {LogDirectory}", AppLogging.LogDirectory);
+            RenderStatus = $"Không mở được thư mục log: {AppLogging.LogDirectory}";
+        }
+    }
+
     private static string DescribeExportError(PdfExportError error)
     {
         return error switch
@@ -1794,6 +1878,7 @@ public partial class MainViewModel : ObservableObject
             PdfExportError.SourceChanged => "File PDF nguồn đã thay đổi",
             PdfExportError.InvalidPage => "Trang đầu ra không hợp lệ",
             PdfExportError.DestinationUnavailable => "Không thể ghi file PDF đầu ra",
+            PdfExportError.SourceUnreadable => "Không đọc được file PDF nguồn (file đang bị ứng dụng khác khóa, hoặc file lỗi)",
             _ => "Không thể xuất PDF"
         };
     }

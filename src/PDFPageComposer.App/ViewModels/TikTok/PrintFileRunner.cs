@@ -57,6 +57,7 @@ public sealed class PrintFileRunner
             PdfExportError.MissingSource => "Thiếu file PDF nguồn trong kho (đã bị xóa hoặc di chuyển). Hãy quét lại kho rồi thử lại.",
             PdfExportError.SourceChanged => "File PDF nguồn đã thay đổi kể từ lần quét. Hãy quét lại kho rồi thử lại.",
             PdfExportError.InvalidPage => "Trang trong file PDF nguồn không hợp lệ. Hãy quét lại kho.",
+            PdfExportError.SourceUnreadable => "Không đọc được một file PDF nguồn trong kho (file đang bị ứng dụng khác khóa, hoặc file lỗi). Chi tiết trong log.",
             PdfExportError.EmptyOutput => "Không có trang nào để tạo file in.",
             _ => "Không tạo được file in.",
         };
@@ -98,6 +99,7 @@ public sealed class PrintFileRunner
         }
         catch (PdfExportException exception)
         {
+            Log.Warning(exception, "TikTok print export failed: {Error}, source {SourceFile}, output {OutputPath}", exception.Error, exception.SourceFilePath, outputPath);
             throw new InvalidOperationException(DescribeExportError(exception.Error, outputPath), exception);
         }
 
