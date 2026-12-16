@@ -148,3 +148,14 @@ Completed: 2026-12-10
 Files changed: `src/PDFPageComposer.App/PDFPageComposer.App.csproj` (1.5.1), `latest.json`, `docs/CHANGELOG.md`, dòng phiên bản trong `README.md`, `docs/README.md`, `docs/update/RELEASE.md`, các `USER_GUIDE.md`.
 Verification: 421/421 test passed; publish `win-x64` self-contained chạy được (ProductVersion 1.5.1+66231f3); release `v1.5.1` (id 476968496), asset tải lại khớp SHA256 `F32E60CAF5AA88A40B1DD82ED8C60F2DDCDE07FDB033E7888DCEE4FE607374CF`.
 Notes: Chạy thử bản publish từ một bản sao ngoài thư mục publish để `logs\` không lọt vào zip.
+
+### - [x] TASK-094 — Publish v1.5.2
+
+- **Mục tiêu:** Phát hành ghi log và báo lỗi (TASK-093) để chẩn đoán lỗi xuất PDF trên máy khác.
+- **Dependency:** TASK-093.
+- **Acceptance criteria:** Release `v1.5.2` có zip; `latest.json` trỏ tới 1.5.2 chỉ sau khi asset đã tải lại khớp SHA256.
+
+Completed: 2026-12-16
+Files changed: `src/PDFPageComposer.App/PDFPageComposer.App.csproj` (1.5.2), `latest.json`, `docs/CHANGELOG.md`, dòng phiên bản trong `README.md`, `docs/README.md`, `docs/update/RELEASE.md`, các `USER_GUIDE.md`.
+Verification: 426/426 test passed; publish `win-x64` self-contained chạy được từ bản sao (ProductVersion 1.5.2+24515cc, log ghi vào `%LOCALAPPDATA%\PDFPageComposer\logs`); release `v1.5.2` (id 484124027), asset tải lại khớp SHA256 `A6FE3B531F87D80391D482F70463E05ECD31E9E609AEBAF331AB906567727E07`.
+Notes: Từ bản này log không còn nằm trong thư mục app nên không thể lọt vào zip khi chạy thử bản publish.
